@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V4.2 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V4.3 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -38,3 +38,8 @@ Open-Meteo ücretsiz uç noktaları ticari olmayan kullanım ve kullanım sını
 ## V4.2 Korunaklı Mera Bulucu
 
 Referans kıyının çevresindeki meraları seçilen tarih/saat ve süre boyunca karşılaştırır. En çok 8 noktanın Open-Meteo verisi çekilir; rüzgâr, hamle, dalga ve yağışın azami değerleri, risk durumu ve bazı referansların yaklaşık kıyı yönü kullanılır. Yüksek risk ve eksik veriler puanlanmaz; kıyı yönü güvenlik eşiğini düşürmez. Karşılaştırma puanı gerçek fiziki korunaklılık veya güvenlik ölçümü değildir; kıyı referansları, yerel yapılar ve av izinleri yerinde kontrol edilmelidir.
+
+
+## V4.3 Balık Göç ve Av Takvimi
+
+Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kayıt, diğerlerinde açık veri yok işareti. Göç, üreme, sığ kıyı örnekleri, tarihsel kayıtlar ve amatör av zaman yasakları ayrı gösterilir. Yasal süreler katalogdaki 6/2 ve 2026/26 güncel kayıtları üzerinden gün bazında kontrol edilir; tam/kısmi ay ayrılır. Üreme, yasak veya uygulamanın hedef önerisi vermediği türler aylık hedef adaylarından çıkarılır. Mevsimsel kayıtlar canlı balık konumu ya da gelecekte geçerli av izni değildir. Tür sayısı ve takvim kaynakları migration.js içinde bulunabilir.
