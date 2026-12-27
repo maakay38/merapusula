@@ -86,3 +86,7 @@ GitHub Pages statik barındırır; gerçek kayıt için ayrı Firebase Spark pro
 5. Kullanıcı kaydı, doğrulama bağlantısı, giriş, kayıt, başka hesap ile erişim reddi ve çıkışı test edin. Gerçek doğrulama yapılmadan main dalına almayın.
 
 Üyelerin favori meraları, özel koordinatları, malzemeleri, günlükleri, saha notları ve kontrol listesi /users/{uid}/lists altında saklanır. Fotoğraflı kirlilik kayıtları da özel hesaba gönderilir, kamuya açılmaz. Kurallar yalnız doğrulanmış kendi UID'sine izin verir. Parçalı kayıtlar atomik transaction ile güncellenir; başka cihaz değiştirirse yeniden yükle uyarısı. Misafirler yalnız hava, deniz ve yasak bölge bilgilerini görüntüler. Eski localStorage kayıtları otomatik aktarılmaz; hesap ekranında yalnız boş listelere açık onayla aktarılabilir. Eski kopyalar silinmez. V5.0 topluluk paylaşımı GitHub üzerinde ayrıca açık rapor olarak kalır.
+
+
+### Google ile giriş
+Authentication > Sign-in method > Add new provider > Google > Enable > Project support email seçin > Save. GitHub Pages alan adı yetkili olmalı. Google girişi popup kullanır; e-posta doğrulanmışsa Firestore erişimi aynı UID kuralıyla devam eder. Farklı Google e-postası ayrı hesap olabilir. Hesap çakışması otomatik veri aktarımı yapmaz. E-posta/şifre, doğrulama ve misafir modları korunur.
