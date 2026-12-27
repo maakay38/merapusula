@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V3.0 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V4.2 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -28,8 +28,13 @@ Open-Meteo ücretsiz uç noktaları ticari olmayan kullanım ve kullanım sını
 
 ## Özellikler ve veri saklama
 
-25 sahil noktası, özel harita koordinatı, saatlik tahminler, av radarı, akıllı av analizi, skor, deniz analizi, favoriler, balık ansiklopedisi, av malzemeleri, av günlüğü ve kontrol listesi. Favori, envanter ve günlük kayıtları tarayıcı localStorage alanında kalır; sunucuya veya GitHub'a gönderilmez. Tarayıcı verileri silinirse kayıtlar silinebilir. Masaüstü V2.2 SQLite/kayıtları otomatik taşınmaz. Günlük ve tahmin CSV dışa aktarımı var. Kullanılan koordinat harita ve tahmin servislerine gönderilir. Mevzuat bilgileri önceki sürümden taşınmıştır ve canlı mevzuat sorgusu değildir.
+168 kıyı referansı, özel harita koordinatı, saatlik tahminler, av radarı, akıllı av analizi, skor, deniz analizi, favoriler, balık ansiklopedisi, av malzemeleri, av günlüğü ve kontrol listesi. Favori, envanter ve günlük kayıtları tarayıcı localStorage alanında kalır; sunucuya veya GitHub'a gönderilmez. Tarayıcı verileri silinirse kayıtlar silinebilir. Masaüstü V2.2 SQLite/kayıtları otomatik taşınmaz. Günlük ve tahmin CSV dışa aktarımı var. Kullanılan koordinat harita ve tahmin servislerine gönderilir. Mevzuat bilgileri önceki sürümden taşınmıştır ve canlı mevzuat sorgusu değildir.
 
 ## Test
 
 `node --test test_model.mjs` ile model birim testlerini çalıştırabilirsiniz.
+
+
+## V4.2 Korunaklı Mera Bulucu
+
+Referans kıyının çevresindeki meraları seçilen tarih/saat ve süre boyunca karşılaştırır. En çok 8 noktanın Open-Meteo verisi çekilir; rüzgâr, hamle, dalga ve yağışın azami değerleri, risk durumu ve bazı referansların yaklaşık kıyı yönü kullanılır. Yüksek risk ve eksik veriler puanlanmaz; kıyı yönü güvenlik eşiğini düşürmez. Karşılaştırma puanı gerçek fiziki korunaklılık veya güvenlik ölçümü değildir; kıyı referansları, yerel yapılar ve av izinleri yerinde kontrol edilmelidir.

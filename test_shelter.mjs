@@ -1,0 +1,10 @@
+import test from "node:test";import assert from "node:assert/strict";import * as S from "./shelter.js";import * as M from "./model.js";
+const time="2026-12-27T15:00",base={temperature:12,rain:0,probability:0,weather_code:0,wind:8,gust:14,wave:.2,wind_dir:45,wave_dir:45};
+const result={rows:[0,1,2].map(i=>({...base,time:M.hourAdd(time,i)}))};
+test("direction from sea produces exposure penalty, no offshore bonus",()=>{assert.equal(S.exposure(45,225).kind,"offshore");assert.equal(S.exposure(45,45).kind,"onshore");assert.ok(S.evaluate(result,time,2,45).score<S.evaluate(result,time,2,225).score);assert.equal(S.evaluate(result,time,2,225).score,S.evaluate(result,time,2,null).score)});
+test("high risk blocks scoring even with offshore wind",()=>{assert.equal(S.evaluate({rows:result.rows.map((r,i)=>i===1?{...r,gust:44}:r)},time,2,225).score,null)});
+test("missing wave and endpoint hour cannot score",()=>{assert.equal(S.evaluate({rows:result.rows.map(r=>({...r,wave:null}))},time,2,225).level,"unknown");assert.equal(S.evaluate({rows:result.rows.slice(0,2)},time,2,225).level,"unknown")});
+test("caution stays capped",()=>{assert.ok(S.evaluate({rows:result.rows.map(r=>({...r,wind:18}))},time,2,225).score<=59)});
+test("nearby unique candidates and duration horizon",()=>{assert.equal(S.candidates({name:"a",lat:41,lon:29},[{name:"b",lat:41,lon:29},{name:"c",lat:41.2,lon:29}],10).length,1);assert.equal(S.allowedHours("2026-12-28","2026-12-27T15:00",4,"2026-12-28").at(-1),"2026-12-28T19:00")});
+test("known broad bearing only applies to exact reference",()=>{const p={name:"Maltepe - Dragos sahil",lat:40.905,lon:29.149};assert.equal(S.shoreBearing(p,p),225);assert.equal(S.shoreBearing({...p,lat:40.91},p),null)});
+test("normal results always outrank caution, missing and high",()=>{const p={name:"A",distance:1};assert.ok(S.compare({q:{level:"normal",score:1},p},{q:{level:"caution",score:59},p})<0);assert.ok(S.compare({q:{level:"unknown",score:null},p},{q:{level:"high",score:null},p})<0)});
