@@ -68,6 +68,16 @@ export async function signUp(name,email,password){
  await T.updateProfile(result.user,{displayName:name});await activate(result.user);await sendVerification(result.user);
 }
 export async function login(email,password){if(!auth)throw Error("Üyelik servisi hazır değil.");await T.signInWithEmailAndPassword(auth,email.trim(),password)}
+// Google provides a verified identity when available. The same member() and Firestore rules still apply.
+export async function loginGoogle(){
+ if(!auth)throw Error("Üyelik servisi hazır değil.");
+ const provider=new T.GoogleAuthProvider();
+ provider.setCustomParameters({prompt:"select_account"});
+ const result=await T.signInWithPopup(auth,provider);
+ await T.reload(result.user);
+ await result.user.getIdToken(true);
+ await activate(result.user);
+}
 export async function resend(){if(!auth?.currentUser)throw Error("Önce giriş yapın.");await sendVerification(auth.currentUser)}
 export async function verifyEmail(){
  if(!auth?.currentUser)throw Error("Önce giriş yapın.");
@@ -85,7 +95,13 @@ export function explain(e){const code=e?.code||"";return ({
  "auth/weak-password":"Daha güçlü bir şifre seçin.",
  "auth/too-many-requests":"Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
  "auth/network-request-failed":"İnternet bağlantısı kurulamadı.",
- "auth/operation-not-allowed":"Firebase e-posta/şifre girişi henüz etkin değil.",
+ "auth/operation-not-allowed":"Bu giriş yöntemi Firebase'de henüz etkinleştirilmedi.",
+ "auth/popup-blocked":"Tarayıcı giriş penceresini engelledi. Bu site için açılır pencerelere izin verip yeniden deneyin.",
+ "auth/popup-closed-by-user":"Google giriş penceresi kapatıldı. Yeniden deneyebilirsiniz.",
+ "auth/cancelled-popup-request":"Önceki Google giriş penceresini kapatıp tekrar deneyin.",
+ "auth/unauthorized-domain":"Bu site Firebase giriş ayarlarında yetkilendirilmemiş.",
+ "auth/account-exists-with-different-credential":"Bu e-posta başka bir giriş yöntemiyle kayıtlı. Mevcut yönteminizle giriş yapın; farklı bir Google adresi ayrı bir hesap oluşturur.",
+ "auth/credential-already-in-use":"Bu Google hesabı farklı bir üyeliğe bağlı. Mevcut hesabınızla devam edin.",
  "permission-denied":"Kişisel verilere erişilemedi. Firebase kurallarını veya e-posta doğrulamasını kontrol edin.",
  "unavailable":"Bağlantı yok. Veri kaydedilmedi."
 })[code]||e?.message||"Hesap işlemi tamamlanamadı."}
