@@ -1,0 +1,106 @@
+// V5.1 - Real account authentication, private per-user cloud records.
+import { firebaseConfig } from "./account-config.js?v=5-1";
+export const keys=["favorites","gear","journal","mera-observations","pollution","checklist"];
+export const configured=!!(firebaseConfig?.apiKey&&firebaseConfig?.projectId&&firebaseConfig?.authDomain&&firebaseConfig?.appId);
+let auth=null,db=null,F=null,T=null,S=null,profile=null,ready=false,records={},versions={},generation=0,pending=false,initPromise=null;
+let listener=()=>{};
+const blank=()=>Object.fromEntries(keys.map(k=>[k,[]]));
+export const member=()=>!!(profile?.emailVerified&&ready&&auth?.currentUser?.uid===profile.uid);
+export const busy=()=>pending;
+export const user=()=>profile?{uid:profile.uid,name:profile.displayName||"Balıkçı",email:profile.email,verified:profile.emailVerified}:null;
+export const read=k=>member()&&keys.includes(k)?JSON.parse(JSON.stringify(records[k]||[])):[];
+export const legacy=()=>{let o=blank();for(const k of keys){try{const x=JSON.parse(localStorage.getItem("sahil-v3-"+k)||"[]");if(Array.isArray(x))o[k]=x}catch{}}return o};
+const base="https://www.gstatic.com/firebasejs/13.5.1/";
+export async function start(onChange){
+ listener=onChange;
+ if(!configured){listener({state:"unconfigured"});return}
+ if(initPromise)return initPromise;
+ initPromise=(async()=>{
+  try{
+   [F,T,S]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+   const app=F.initializeApp(firebaseConfig);
+   auth=T.getAuth(app);await T.setPersistence(auth,T.browserSessionPersistence);db=S.getFirestore(app);
+   T.onAuthStateChanged(auth,u=>activate(u).catch(e=>listener({state:"error",error:explain(e)})));
+  }catch(e){listener({state:"error",error:explain(e)});initPromise=null}
+ })();return initPromise
+}
+function reset(){ready=false;records=blank();versions={};pending=false}
+async function activate(u){
+ const g=++generation;profile=u;reset();
+ if(!u){listener({state:"signed-out"});return}
+ if(!u.emailVerified){listener({state:"verify"});return}
+ listener({state:"loading"});
+ try{
+  const result=await Promise.all(keys.map(k=>loadKey(u.uid,k)));
+  if(g!==generation)return;
+  result.forEach((x,i)=>{records[keys[i]]=x.value;versions[keys[i]]=x.version});
+  ready=true;listener({state:"member"});
+ }catch(e){if(g===generation){reset();listener({state:"error",error:explain(e)})}}
+}
+export async function signUp(name,email,password){
+ if(!auth)throw Error("Üyelik servisi henüz hazır değil.");
+ name=name.trim();if(name.length<3||name.length>40||/[<>\u0000-\u001f]/.test(name))throw Error("Kullanıcı adı 3–40 karakter olmalı.");
+ if(password.length<10)throw Error("Şifre en az 10 karakter olmalı.");
+ const result=await T.createUserWithEmailAndPassword(auth,email.trim(),password);
+ await T.updateProfile(result.user,{displayName:name});await T.sendEmailVerification(result.user);await activate(result.user);
+}
+export async function login(email,password){if(!auth)throw Error("Üyelik servisi hazır değil.");await T.signInWithEmailAndPassword(auth,email.trim(),password)}
+export async function resend(){if(!auth?.currentUser)throw Error("Önce giriş yapın.");await T.sendEmailVerification(auth.currentUser)}
+export async function verifyEmail(){
+ if(!auth?.currentUser)throw Error("Önce giriş yapın.");
+ await T.reload(auth.currentUser);await auth.currentUser.getIdToken(true);await activate(auth.currentUser)
+}
+export async function resetPassword(email){if(!auth)throw Error("Üyelik servisi hazır değil.");if(!email.trim())throw Error("E-posta adresinizi yazın.");await T.sendPasswordResetEmail(auth,email.trim())}
+export async function logout(){if(pending)throw Error("Kayıt işlemi tamamlanana kadar bekleyin.");if(auth)await T.signOut(auth);else {profile=null;reset();listener({state:"signed-out"})}}
+export async function reloadData(){if(auth?.currentUser)await activate(auth.currentUser)}
+export function explain(e){const code=e?.code||"";return ({
+ "auth/email-already-in-use":"Bu e-posta kullanılıyor. Giriş yapın veya şifrenizi sıfırlayın.",
+ "auth/invalid-email":"Geçerli bir e-posta yazın.",
+ "auth/invalid-credential":"E-posta veya şifre hatalı.",
+ "auth/wrong-password":"E-posta veya şifre hatalı.",
+ "auth/user-not-found":"E-posta veya şifre hatalı.",
+ "auth/weak-password":"Daha güçlü bir şifre seçin.",
+ "auth/too-many-requests":"Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
+ "auth/network-request-failed":"İnternet bağlantısı kurulamadı.",
+ "auth/operation-not-allowed":"Firebase e-posta/şifre girişi henüz etkin değil.",
+ "permission-denied":"Kişisel verilere erişilemedi. Firebase kurallarını veya e-posta doğrulamasını kontrol edin.",
+ "unavailable":"Bağlantı yok. Veri kaydedilmedi."
+})[code]||e?.message||"Hesap işlemi tamamlanamadı."}
+const root=(uid,k)=>S.doc(db,"users",uid,"lists",k);
+const chunkRef=(uid,k,i)=>S.doc(db,"users",uid,"lists",k,"chunks",String(i));
+const MAX=40,STEP=120000;
+export function encode(value){
+ if(!Array.isArray(value))throw Error("Geçersiz kayıt.");
+ const str=JSON.stringify(value),out=[];let i=0;
+ while(i<str.length){let end=Math.min(i+STEP,str.length);if(end<str.length&&/[\uD800-\uDBFF]/.test(str[end-1]))end--;out.push(str.slice(i,end));i=end;if(out.length>MAX)throw Error("Bu liste depolama sınırına ulaştı. Önce eski kayıtları azaltın.")}
+ return out
+}
+export function decode(parts){const v=JSON.parse(parts.join(""));if(!Array.isArray(v))throw Error("Geçersiz kayıt biçimi.");return v}
+async function loadKey(uid,k,retry=true){
+ const snap=await S.getDocFromServer(root(uid,k));if(!snap.exists())return {value:[],version:0};
+ const m=snap.data();if(!Number.isInteger(m.count)||m.count<1||m.count>MAX||!Number.isInteger(m.version)||m.version<1)throw Error("Kayıt sürümü geçersiz.");
+ const chunks=await Promise.all(Array.from({length:m.count},(_,i)=>S.getDocFromServer(chunkRef(uid,k,i))));
+ if(chunks.some(x=>!x.exists()||x.data().version!==m.version||typeof x.data().payload!=="string")){
+  if(retry)return loadKey(uid,k,false);throw Error("Kayıt başka cihazda değişti. Yeniden yükleyin.");
+ }
+ return {value:decode(chunks.map(x=>x.data().payload)),version:m.version}
+}
+export async function write(k,value){
+ if(!member()||!keys.includes(k))throw Error("Kayıt için doğrulanmış üye hesabı gereklidir.");
+ if(pending)throw Error("Önceki kayıt işlemi sürüyor.");
+ const uid=profile.uid,g=generation,expected=versions[k]||0,parts=encode(value);
+ pending=true;
+ try{
+  await S.runTransaction(db,async tx=>{
+   const ref=root(uid,k),old=await tx.get(ref),m=old.exists()?old.data():{count:0,version:0};
+   if(m.version!==expected)throw Error("Liste başka bir cihazda değişmiş. Hesabım > Kayıtları yenile ile yeniden yükleyin.");
+   if(!Number.isInteger(m.count)||m.count<0||m.count>MAX)throw Error("Kayıt biçimi geçersiz.");
+   const version=expected+1;
+   parts.forEach((payload,i)=>tx.set(chunkRef(uid,k,i),{version,payload}));
+   for(let i=parts.length;i<m.count;i++)tx.delete(chunkRef(uid,k,i));
+   tx.set(ref,{version,count:parts.length});
+  });
+  if(g!==generation||!member())return false;
+  records[k]=decode(parts);versions[k]=expected+1;return true
+ }finally{if(g===generation)pending=false}
+}
