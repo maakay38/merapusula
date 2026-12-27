@@ -1,0 +1,31 @@
+name: Av raporu moderasyonu
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  label-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const labels = [
+              {name:'av-raporu', color:'0e8a8d', description:'Sahil-Deniz topluluk raporu'},
+              {name:'av-raporu-onayli', color:'168542', description:'Yönetici tarafından yayın için onaylandı'}
+            ];
+            const issue = context.payload.issue;
+            if (issue && !((issue.body || '').startsWith('<!-- SAHIL-AV-RAPORU-V1 -->') || (issue.labels || []).some(l => labels.some(x => x.name === l.name)))) return;
+            for (const label of labels) {
+              try { await github.rest.issues.getLabel({owner,repo,name:label.name}); }
+              catch(e) { if(e.status !== 404) throw e; try { await github.rest.issues.createLabel({owner,repo,...label}); } catch(e) { if(e.status !== 422) throw e; } }
+            }
+            if (!issue) return;
+            if (['edited','reopened'].includes(context.payload.action) && (issue.labels || []).some(l => l.name === 'av-raporu-onayli')) {
+              try { await github.rest.issues.removeLabel({owner,repo,issue_number:issue.number,name:'av-raporu-onayli'}); } catch(e) { if(e.status !== 404) throw e; }
+            }
+            if ((issue.body || '').startsWith('<!-- SAHIL-AV-RAPORU-V1 -->')) await github.rest.issues.addLabels({owner,repo,issue_number:issue.number,labels:['av-raporu']});

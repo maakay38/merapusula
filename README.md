@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V4.6 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V5.0 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -66,3 +66,10 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 - 6/2 Tebliğ (2024/21), 2025/12 ve 16.09.2026 tarihli 2026/26 değişikliği. Marmara ve yakın Ege'deki dört koordinatlı poligon; Gökçeada kıyı referansı ve iki Boğaz trafik şeridi hatırlatması (şerit geometrisi yoktur).
 - Nokta-poligon kontrolü ve 250 m uygulama yakınlık uyarısı (hukuki tampon değildir); haritada çakışma olmaması av izni değildir. Yasak alanlarda av analizi, jig ve saatlik skor durdurulur; radar ve korunaklı mera önerilerinden çıkarılır.
 - Tür/tarih/boy/adet bilgileri, 2026 Çizelge 1 korunan türler, kullanıcının bildirdiği yüzme alanı, liman, askeri alan ve trafik şeridi koşulları. Sınırlar tam kapsayıcı değildir, resmi kaynaklar kontrol edilmeli. `node test_regulations.mjs`.
+
+## V5.0 · Balıkçı Topluluğu ve Canlı Av Raporları
+
+- Ücretsiz GitHub Issues tabanlı gerçek rapor akışı. GitHub hesabı gerekir; uygulamaya şifre veya API token verilmez. Rapor paylaşımı GitHub üzerinde son kullanıcı onayı ile gerçekleşir. GitHub raporları onaylanmadan önce de herkese açıktır.
+- Varsayılan geniş bölge, isteğe bağlı hazır mera adı; kesin koordinat, favoriler veya GPS gönderilmez. Av günü/zamanı, tür, takım, yem, hava/su gözlemi, sonuç ve boş av bildirimi. Fotoğraf GitHub ekranında eklenir; yalnız GitHub user-attachments görsel bağlantısı gösterilir.
+- Moderasyon: Issues > ilgili rapor > içeriği kontrol et > av-raporu-onayli etiketi. İş akışı ilk raporda iki etiketi kurar; düzenlenen/yeniden açılan raporların onay etiketi kaldırılır. Actions > Av raporu moderasyonu > Run workflow ile etiketleri önceden oluşturabilirsiniz. Onayı kaldırmak veya Issue’yu kapatmak akıştan kaldırır; GitHub üzerindeki açık veri silinmiş olmaz. Moderasyon iş akışı kısa süreli asenkron gecikmeye tabidir.
+- En yeni 100 açık onaylı Issue, filtreler ve rapor sayıları; tarayıcı 5 dakikada bir yeniler. GitHub anonim API IP başına 60 istek/saat sınırı vardır. Erişim hatasında akış gizlenir. Kişisel beyan, bilimsel ölçüm veya av garantisi değildir. V4.7 Av TV entegrasyonu yapılmadı.
