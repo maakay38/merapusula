@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V4.5 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V4.6 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -59,3 +59,10 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 - Open-Meteo geçmiş model yağışı: son 24/72 tamamlanmış saat; eksik saat varsa toplam yok. Yağış, kirlilik veya müsilaj ölçümü değildir. 10/20 mm dikkat eşikleri uygulama içi bağlamdır, bilimsel kirlilik sınırı değildir.
 - Ciddi şüphe bildiriminde avı erteleme ve ALO 181/resmi kaynak bağlantıları; kayıt yokluğu temiz su anlamına gelmez. Hava ve Deniz ile Akıllı Av Analizi ekranlarında ayrı yerel gözlem uyarısı.
 - `node test_pollution.mjs` ile hesaplama testleri.
+
+
+## V4.6 · Yasaklı Av Bölgeleri Haritası
+
+- 6/2 Tebliğ (2024/21), 2025/12 ve 16.09.2026 tarihli 2026/26 değişikliği. Marmara ve yakın Ege'deki dört koordinatlı poligon; Gökçeada kıyı referansı ve iki Boğaz trafik şeridi hatırlatması (şerit geometrisi yoktur).
+- Nokta-poligon kontrolü ve 250 m uygulama yakınlık uyarısı (hukuki tampon değildir); haritada çakışma olmaması av izni değildir. Yasak alanlarda av analizi, jig ve saatlik skor durdurulur; radar ve korunaklı mera önerilerinden çıkarılır.
+- Tür/tarih/boy/adet bilgileri, 2026 Çizelge 1 korunan türler, kullanıcının bildirdiği yüzme alanı, liman, askeri alan ve trafik şeridi koşulları. Sınırlar tam kapsayıcı değildir, resmi kaynaklar kontrol edilmeli. `node test_regulations.mjs`.
