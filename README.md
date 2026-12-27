@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V4.3 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V4.4 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -43,3 +43,11 @@ Referans kıyının çevresindeki meraları seçilen tarih/saat ve süre boyunca
 ## V4.3 Balık Göç ve Av Takvimi
 
 Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kayıt, diğerlerinde açık veri yok işareti. Göç, üreme, sığ kıyı örnekleri, tarihsel kayıtlar ve amatör av zaman yasakları ayrı gösterilir. Yasal süreler katalogdaki 6/2 ve 2026/26 güncel kayıtları üzerinden gün bazında kontrol edilir; tam/kısmi ay ayrılır. Üreme, yasak veya uygulamanın hedef önerisi vermediği türler aylık hedef adaylarından çıkarılır. Mevsimsel kayıtlar canlı balık konumu ya da gelecekte geçerli av izni değildir. Tür sayısı ve takvim kaynakları migration.js içinde bulunabilir.
+
+
+## V4.4 · Akıllı Jig ve Yem Danışmanı
+
+- Hedef tür, yöntem, çalışma derinliği, rüzgâr, yerel/model akıntısı, kamışın atar aralığı ve tartılmış ek yük ile başlangıç gramajı hesaplanır.
+- Üst atarın %90'ı ihtiyatlı planlama tavanıdır. Şamandıra taşıma kapasitesi farklıdır; yalnız tartılmış toplam kontrol edilir. Kıyı modeli ve örnek gramajlar kesin saha ölçümü veya güvenlik garantisi değildir.
+- Yerel berraklık ve gün ışığı ile renk/siluet seçenekleri; yem formu ve sunum. Yüksek riskli, kapalı dönem veya hedeflenmeyen türlerde öneri durdurulur.
+- Open-Meteo ve EMODnet mevcut ücretsiz veri kaynaklarıdır; gramaj kuralları uygulama içi başlangıç aralıklarıdır. `node test_jig.mjs` ile doğrulanır.
