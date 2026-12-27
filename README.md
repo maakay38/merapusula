@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V4.4 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V4.5 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -51,3 +51,11 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 - Üst atarın %90'ı ihtiyatlı planlama tavanıdır. Şamandıra taşıma kapasitesi farklıdır; yalnız tartılmış toplam kontrol edilir. Kıyı modeli ve örnek gramajlar kesin saha ölçümü veya güvenlik garantisi değildir.
 - Yerel berraklık ve gün ışığı ile renk/siluet seçenekleri; yem formu ve sunum. Yüksek riskli, kapalı dönem veya hedeflenmeyen türlerde öneri durdurulur.
 - Open-Meteo ve EMODnet mevcut ücretsiz veri kaynaklarıdır; gramaj kuralları uygulama içi başlangıç aralıklarıdır. `node test_jig.mjs` ile doğrulanır.
+
+
+## V4.5 · Müsilaj ve Kirlilik Radarı
+
+- Marmara ve diğer seçili kıyılarda yerel fotoğraflı saha gözlemleri; harita, 1 km yakınlık ve 24 saat/7 gün filtreleri, JSON yedekleme (en çok 30 kayıt, bu tarayıcıda). Kayıtlar çevrimiçi paylaşılmaz veya otomatik ihbar edilmez.
+- Open-Meteo geçmiş model yağışı: son 24/72 tamamlanmış saat; eksik saat varsa toplam yok. Yağış, kirlilik veya müsilaj ölçümü değildir. 10/20 mm dikkat eşikleri uygulama içi bağlamdır, bilimsel kirlilik sınırı değildir.
+- Ciddi şüphe bildiriminde avı erteleme ve ALO 181/resmi kaynak bağlantıları; kayıt yokluğu temiz su anlamına gelmez. Hava ve Deniz ile Akıllı Av Analizi ekranlarında ayrı yerel gözlem uyarısı.
+- `node test_pollution.mjs` ile hesaplama testleri.
