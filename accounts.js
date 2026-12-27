@@ -37,18 +37,41 @@ async function activate(u){
   ready=true;listener({state:"member"});
  }catch(e){if(g===generation){reset();listener({state:"error",error:explain(e)})}}
 }
+// A local cooldown reduces repeated Firebase verification requests. Firebase remains authoritative.
+const VERIFY_WAIT=120000, VERIFY_LIMIT_WAIT=1800000, verificationDeadlines=new Map();
+export function verificationDelay(uid,now=Date.now()){
+ if(!uid)return 0;
+ let deadline=verificationDeadlines.get(uid)||0;
+ try{deadline=Math.max(deadline,Number(localStorage.getItem("sahil-verify-until-"+uid))||0)}catch{}
+ return Math.max(0,Math.ceil((deadline-now)/1000));
+}
+function setVerificationWait(uid,ms){
+ const until=Date.now()+ms;verificationDeadlines.set(uid,until);
+ try{localStorage.setItem("sahil-verify-until-"+uid,String(until))}catch{}
+}
+async function sendVerification(u){
+ if(!u||u.emailVerified)throw Error("Doğrulanmamış hesabınızla giriş yapın.");
+ const remaining=verificationDelay(u.uid);
+ if(remaining)throw Error("Tekrar göndermek için "+remaining+" saniye bekleyin.");
+ setVerificationWait(u.uid,VERIFY_WAIT);
+ try{await T.sendEmailVerification(u)}
+ catch(e){if(e?.code==="auth/too-many-requests"||e?.code==="auth/quota-exceeded"){
+   setVerificationWait(u.uid,VERIFY_LIMIT_WAIT);
+   throw Error("Firebase e-posta gönderimini geçici olarak sınırlandırdı. Yeni deneme yapmadan önce en az 30 dakika bekleyin; süre dolduğunda da sınır devam edebilir.");
+  }throw e}
+}
 export async function signUp(name,email,password){
  if(!auth)throw Error("Üyelik servisi henüz hazır değil.");
  name=name.trim();if(name.length<3||name.length>40||/[<>\u0000-\u001f]/.test(name))throw Error("Kullanıcı adı 3–40 karakter olmalı.");
  if(password.length<10)throw Error("Şifre en az 10 karakter olmalı.");
  const result=await T.createUserWithEmailAndPassword(auth,email.trim(),password);
- await T.updateProfile(result.user,{displayName:name});await T.sendEmailVerification(result.user);await activate(result.user);
+ await T.updateProfile(result.user,{displayName:name});await activate(result.user);await sendVerification(result.user);
 }
 export async function login(email,password){if(!auth)throw Error("Üyelik servisi hazır değil.");await T.signInWithEmailAndPassword(auth,email.trim(),password)}
-export async function resend(){if(!auth?.currentUser)throw Error("Önce giriş yapın.");await T.sendEmailVerification(auth.currentUser)}
+export async function resend(){if(!auth?.currentUser)throw Error("Önce giriş yapın.");await sendVerification(auth.currentUser)}
 export async function verifyEmail(){
  if(!auth?.currentUser)throw Error("Önce giriş yapın.");
- await T.reload(auth.currentUser);await auth.currentUser.getIdToken(true);await activate(auth.currentUser)
+ await T.reload(auth.currentUser);await auth.currentUser.getIdToken(true);await activate(auth.currentUser);if(!auth.currentUser.emailVerified)throw Error("E-posta henüz doğrulanmamış. Gelen kutusu, Spam ve Gereksiz klasörlerini kontrol edin.")
 }
 export async function resetPassword(email){if(!auth)throw Error("Üyelik servisi hazır değil.");if(!email.trim())throw Error("E-posta adresinizi yazın.");await T.sendPasswordResetEmail(auth,email.trim())}
 export async function logout(){if(pending)throw Error("Kayıt işlemi tamamlanana kadar bekleyin.");if(auth)await T.signOut(auth);else {profile=null;reset();listener({state:"signed-out"})}}
