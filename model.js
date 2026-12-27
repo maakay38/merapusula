@@ -1,4 +1,4 @@
-import D from "./data.js";
+import D from "./data.js?v=marmara-1";
 export const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
 export const fmt=(v,d=1)=>num(v)===null?"—":v.toFixed(d);
 export const dates=rows=>[...new Set(rows.map(r=>r.time.slice(0,10)))];
@@ -7,7 +7,9 @@ export const hourAdd=(time,h)=>new Date(Date.parse(time+"+03:00")+h*3600000+1080
 export const weather=r=>D.codes[r.weather_code]||"Veri yok";
 export const direction=deg=>num(deg)===null?"—": ["K","KD","D","GD","G","GB","B","KB"][Math.floor(((deg+22.5)%360+360)%360/45)]+" ("+Math.round(deg)+"°)";
 export const windName=(deg,speed)=>speed===0?"Sakin":num(deg)===null?"—":["Yıldız","Poyraz","Gündoğusu","Keşişleme","Kıble","Lodos","Günbatısı","Karayel"][Math.floor(((deg+22.5)%360+360)%360/45)];
-export function closure(species,time){const md=time?.slice(5,10);return species==="Palamut"&&md>="04-01"&&md<="08-14"?"Palamut 1 Nisan–14 Ağustos dönemi için özel av yasağı; resmî ve yerel mevzuatı doğrulayın.":""}
+export function closure(species,time){const md=time?.slice(5,10);if(!md)return "";const rule=(D.seasonalClosures[species]||[]).find(([start,end])=>start<=end?md>=start&&md<=end:md>=start||md<=end);return rule?species+" · "+rule.map(x=>x.split("-").reverse().join(".")).join("–")+" arası av yasağı; resmi ve yerel mevzuatı doğrulayın.":""}
+export function forecastDate(rows,targetDay,oldHour){const available=rows.map(r=>r.time).filter(t=>t.slice(0,10)===targetDay);if(!available.length)return "";const wanted=targetDay+"T"+oldHour.slice(11);if(available.includes(wanted))return wanted;return available.reduce((best,t)=>Math.abs(Date.parse(t)-Date.parse(wanted))<Math.abs(Date.parse(best)-Date.parse(wanted))?t:best,available[0])}
+export function forecastStep(rows,day,hour,kind,delta){const times=[...new Set(rows.map(r=>r.time))].sort();if(kind==="day"){const ds=[...new Set(times.map(t=>t.slice(0,10)))],i=ds.indexOf(day),target=ds[i+delta];return i<0||!target?null:forecastDate(rows,target,hour)}const i=times.indexOf(hour);return i<0?null:times[i+delta]||null}
 export function assess(r={}){
  const high=[],caution=[],missing=[],highFields=[],cautionFields=[];
  function add(level,k,msg){(level==="high"?high:caution).push(msg);(level==="high"?highFields:cautionFields).push(k)}
@@ -18,7 +20,7 @@ export function assess(r={}){
  const level=high.length?"high":missing.length?"unknown":caution.length?"caution":"normal";
  return {level,short:{high:"ERTELE",unknown:"VERİ EKSİK",caution:"DİKKAT",normal:"DEĞERLENDİR"}[level],reason:[...high,...caution,...(missing.length?["Eksik: "+missing.join(", ")]:[])].join(" · ")||"Uygulamanın ihtiyat eşikleri aşılmadı.",highFields,cautionFields,missing};
 }
-export function score(r,species){let risk=assess(r);const [method,w]=D.weights[species];const closed=closure(species,r.time);if(closed)return{score:null,level:"high",method,grade:"AV YASAĞI",reason:closed};if(["high","unknown"].includes(risk.level))return{score:null,...risk,method,grade:risk.short};
+export function score(r,species){let risk=assess(r);const [method,w]=D.weights[species];const closed=closure(species,r.time);if(closed)return{score:null,level:"high",method,grade:"AV YASAĞI",reason:closed};if(D.noTarget[species])return{score:null,level:"high",method,grade:"ÖNERİ YOK",reason:D.noTarget[species]};if(["high","unknown"].includes(risk.level))return{score:null,...risk,method,grade:risk.short};
  const fields=[["wind",30],["gust",40],["wave",.8],["rain",7.5],["probability",100]];
  const vals=fields.map(([k])=>num(r[k]));if(vals.some(v=>v===null||v<0)||vals[4]>100)return{score:null,level:"unknown",method,grade:"VERİ EKSİK",reason:"Puanlama verisi eksik."};
  let value=Math.max(0,Math.min(100,Math.round(100-fields.reduce((s,[k,scale],i)=>s+w[i]*Math.min(1,vals[i]/scale),0))));
