@@ -1,6 +1,7 @@
 import D from "./data.js?v=marmara-1";
 import * as M from "./model.js?v=marmara-1";
 import {mountWind} from "./wind.js?v=density-1";
+import {DEPTH_WMS,DEPTH_LAYER,DEPTH_LEGEND,DEPTH_INFO,depthKey,depthURL,fetchDepth} from "./bathymetry.js?v=4-0";
 const $=id=>document.getElementById(id), E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const opt=(values,selected)=>values.map(v=>'<option '+(String(v)===String(selected)?'selected':'')+'>'+E(v)+'</option>').join("");
 const select=(id,values,value,label)=>'<label class="field">'+E(label)+'<select id="'+id+'">'+opt(values,value)+'</select></label>';
@@ -31,6 +32,7 @@ function render(){
  document.body.classList.toggle("map-full-open",mapFull);
  if(tvSyncTimer){clearInterval(tvSyncTimer);tvSyncTimer=null}
  if(stopWindLayer){stopWindLayer();stopWindLayer=null}
+ depthRequest++;depthTile=null;
  if(map){map.remove();map=null;marker=null}
  const info=tabs.find(x=>x[0]===tab);$("page-title").textContent=info[2];$("page-subtitle").textContent=info[3];
  $("site-nav").innerHTML=tabs.map(([id,icon,title])=>'<button class="nav-btn" '+(tab===id?'aria-current="page"':'')+' data-tab="'+id+'"><span class="nav-icon">'+icon+'</span>'+E(title)+'</button>').join("");
@@ -59,17 +61,18 @@ function conditions(r){if(!r)return"";const risk=M.assess(r),cl=k=>risk.highFiel
 // Wind animation follows the regional forecast when available.
 let windAnimation=!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 let windColors=true,stopWindLayer=null,windController=null,mapFull=false;
+let depthMode=false,depthOpacity=0.83,depthTile=null,depthRequest=0;
 function windLayer(r){
  if(stopWindLayer){stopWindLayer();stopWindLayer=null}
  const container=$("map"),status=$("windFieldStatus");
  if(!container||!map||!windAnimation||!r||M.num(r.wind)===null||M.num(r.wind_dir)===null){if(status)status.textContent=windAnimation?"Tahmin alınca bölgesel akış başlar.":"Rüzgâr katmanı kapalı.";return}
- windController=mountWind({map,container,row:r,days,showColors:()=>windColors,onStatus:mode=>{if(!status?.isConnected)return;status.textContent=mode==="regional"?"Bölgesel model tahmini • akış yoğunluğu ve hızı rüzgâr şiddetine göre değişir.":mode==="loading"?"Bölgesel rüzgâr yükleniyor…":"Bölgesel veri alınamadı • yalnızca seçili noktanın akışı gösteriliyor.";const legend=$("windLegend");if(legend)legend.hidden=mode!=="regional"||!windColors}});
+ windController=mountWind({map,container,row:r,days,showColors:()=>windColors&&!depthMode,onStatus:mode=>{if(!status?.isConnected)return;status.textContent=mode==="regional"?"Bölgesel model tahmini • akış yoğunluğu ve hızı rüzgâr şiddetine göre değişir.":mode==="loading"?"Bölgesel rüzgâr yükleniyor…":"Bölgesel veri alınamadı • yalnızca seçili noktanın akışı gösteriliyor.";const legend=$("windLegend");if(legend)legend.hidden=mode!=="regional"||!windColors||depthMode}});
  stopWindLayer=()=>{windController?.stop?.();windController=null;const legend=$("windLegend");if(legend)legend.hidden=true};
 }
 function windMapControls(r){
  const valid=r&&M.num(r.wind)!==null&&M.num(r.wind_dir)!==null;
  const status=valid?(M.windName(r.wind_dir,r.wind)+" · "+fmt(r.wind)+" km/sa · "+stamp(r.time)):"Tahmin alınca hareket başlar";
- return '<div class="wind-map-controls"><label class="wind-toggle" title="Rüzgâr hızlandıkça parçacıklar sıklaşır ve hızlanır."><input id="windMotion" type="checkbox" '+(windAnimation?'checked':'')+'><span>Hareketli rüzgâr</span></label><label class="wind-toggle"><input id="windColors" type="checkbox" '+(windColors?'checked':'')+'><span>Rüzgâr renkleri</span></label><span id="windMapStatus" class="wind-map-status">'+E(status)+'</span></div><div id="windLegend" class="wind-legend" hidden><span>Rüzgâr (km/sa)</span><div class="wind-scale"><i></i><div><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75+</span></div></div></div><p id="windFieldStatus" class="muted wind-map-note">Tahmin alınca bölgesel akış başlar.</p>';
+ return '<div class="wind-map-controls"><label class="wind-toggle" title="Rüzgâr hızlandıkça parçacıklar sıklaşır ve hızlanır."><input id="windMotion" type="checkbox" '+(windAnimation?'checked':'')+'><span>Hareketli rüzgâr</span></label><label class="wind-toggle"><input id="windColors" type="checkbox" '+(windColors?'checked':'')+' '+(depthMode?'disabled':'')+'><span>Rüzgâr renkleri</span></label><span id="windMapStatus" class="wind-map-status">'+E(status)+'</span></div><div id="windLegend" class="wind-legend" hidden><span>Rüzgâr (km/sa)</span><div class="wind-scale"><i></i><div><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75+</span></div></div></div><p id="windFieldStatus" class="muted wind-map-note">Tahmin alınca bölgesel akış başlar.</p>';
 }
 
 function applyMapFullscreen(resize=true){
@@ -101,21 +104,68 @@ function fullMapToolbar(){
  return '<div class="map-full-toolbar"><div class="map-full-point"><small>SEÇİLİ MERA</small><strong>'+E(point.name)+'</strong></div>'+timeControls+btn(busy?"Veriler alınıyor…":"Tahmini getir","fullMapFetch")+'</div><p id="fullMapMessage" class="map-full-message" role="status" hidden></p>';
 }
 
+function depthControls(){
+ return '<div class="depth-heading-actions"><button id="depthToggle" type="button" class="btn depth-toggle '+(depthMode?'is-active':'outline')+'" aria-pressed="'+depthMode+'" aria-controls="depthPanel"><span aria-hidden="true">≋</span> Deniz derinliği</button><button id="mapFullscreen" class="btn outline map-fullscreen-btn" type="button" aria-controls="map" aria-expanded="false">⛶ Tam ekran</button></div>';
+}
+function depthPanel(){
+ return '<div id="depthPanel" class="depth-panel" '+(depthMode?'':'hidden')+'><div class="depth-reading"><div><small>SEÇİLİ NOKTA · TAHMİNİ DERİNLİK</small><strong id="depthValue" aria-live="polite">—</strong><span id="depthDetail">Deniz üzerinde bir nokta seçin.</span></div><button id="depthRetry" type="button" class="btn outline depth-retry" hidden>Tekrar sorgula</button></div><div class="depth-legend"><div class="depth-legend-title"><strong>Derinlik ölçeği (m)</strong>'+link(DEPTH_LEGEND,"Resmî renk ölçeği")+'</div><div class="depth-gradient" aria-hidden="true"></div><div class="depth-ticks"><span>0</span><span>10</span><span>50</span><span>150</span><span>450</span><span>1000+</span></div><label class="depth-opacity">Katman opaklığı <input id="depthOpacity" type="range" min="35" max="100" value="'+Math.round(depthOpacity*100)+'" aria-label="Derinlik katmanı opaklığı"><span id="depthOpacityVal">'+Math.round(depthOpacity*100)+'%</span></label></div><p class="depth-source"><span id="depthTileStatus" role="status"></span> Kaynak: '+link(DEPTH_INFO,"EMODnet Bathymetry")+' · Model hücresi; kıyıda ve sığ suda gerçek derinlik farklı olabilir. Seyir veya güvenlik için kullanılmaz.</p></div>';
+}
+function readSelectedDepth(){
+ const el=$("depthValue"),detail=$("depthDetail"),retry=$("depthRetry");if(!el||!detail||!depthMode)return;
+ const id=++depthRequest,lat=point.lat,lon=point.lon,key=depthKey(lat,lon);
+ el.textContent="Sorgulanıyor…";detail.textContent="EMODnet seçili nokta sorgusu";retry.hidden=true;
+ fetchDepth(lat,lon).then(result=>{
+  if(id!==depthRequest||!depthMode||!el.isConnected||depthKey(point.lat,point.lon)!==key)return;
+  if(result.kind==="water"){
+   el.textContent=result.depth<1?"< 1 m":"≈ "+Math.round(result.depth).toLocaleString("tr-TR")+" m";
+   let range=result.min!=null&&result.max!=null&&result.max>=result.min&&Math.round(result.min)!==Math.round(result.max)?" · hücre "+Math.round(result.min)+"–"+Math.round(result.max)+" m":"";
+   detail.textContent=result.category+range+" · "+result.reference+(result.interpolated?" (enterpolasyon)":"");
+  }else if(result.kind==="land"){el.textContent="Deniz hücresi değil";detail.textContent="Kıyı koordinatı karada olabilir. Haritada deniz üzerinde bir nokta seçin."}
+  else if(result.kind==="mixed"){el.textContent="Kıyı hücresi belirsiz";detail.textContent="Hücre hem kara hem deniz içeriyor. Biraz açıkta nokta seçin."}
+  else{el.textContent="Derinlik alınamadı";detail.textContent=result.kind==="error"?"Servis bağlantısı başarısız. Tekrar deneyin.":"Bu noktada geçerli model verisi yok.";retry.hidden=false}
+ });
+}
+function applyDepthLayer(){
+ const panel=$("depthPanel"),toggle=$("depthToggle"),status=$("depthTileStatus"),wind=$("windColors");
+ if(!panel||!toggle)return;panel.hidden=!depthMode;toggle.classList.toggle("is-active",depthMode);toggle.classList.toggle("outline",!depthMode);toggle.setAttribute("aria-pressed",String(depthMode));
+ if(wind){wind.disabled=depthMode;wind.title=depthMode?"Derinlik renkleriyle çakışmaması için geçici olarak kapatıldı.":""}
+ windController?.updateColors?.();const wl=$("windLegend");if(wl)wl.hidden=depthMode||!windColors||!$("windFieldStatus")?.textContent.startsWith("Bölgesel model");
+ if(!depthMode){depthRequest++;if(depthTile&&map?.hasLayer(depthTile))map.removeLayer(depthTile);depthTile=null;return}
+ if(!map){if(status)status.textContent="Harita yüklenemedi. ";readSelectedDepth();return}
+ if(!depthTile){
+  const pane=map.getPane("bathymetry")||map.createPane("bathymetry");pane.style.zIndex="250";pane.style.pointerEvents="none";
+  const layer=L.tileLayer.wms(DEPTH_WMS,{layers:DEPTH_LAYER,format:"image/png",transparent:true,version:"1.1.1",opacity:depthOpacity,pane:"bathymetry",maxZoom:19,maxNativeZoom:13,attribution:'<a href="'+DEPTH_INFO+'" target="_blank" rel="noopener">EMODnet Bathymetry</a>'});
+  depthTile=layer;let loaded=0,failed=0;if(status)status.textContent="Derinlik katmanı yükleniyor… ";
+  layer.on("loading",()=>{loaded=0;failed=0;if(status?.isConnected&&depthTile===layer)status.textContent="Derinlik katmanı yükleniyor… "});
+  layer.on("tileload",()=>{loaded++});layer.on("tileerror",()=>{failed++});
+  layer.on("load",()=>{if(status?.isConnected&&depthTile===layer)status.textContent=failed?(loaded?"Bazı derinlik kareleri alınamadı. ":"Derinlik katmanı alınamadı; temel harita korunuyor. "):"Derinlik katmanı aktif. "});
+  layer.addTo(map);
+ }
+ readSelectedDepth();
+}
+function bindDepth(){
+ $("depthToggle").onclick=()=>{depthMode=!depthMode;applyDepthLayer()};
+ $("depthRetry").onclick=()=>readSelectedDepth();
+ $("depthOpacity").oninput=()=>{depthOpacity=Number($("depthOpacity").value)/100;$("depthOpacityVal").textContent=Math.round(depthOpacity*100)+"%";depthTile?.setOpacity(depthOpacity)};
+ applyDepthLayer();
+}
+
 function weatherPage(){
  const r=row();
  const summary=data?'<section class="card weather-summary"><div class="weather-summary-head"><div class="weather-summary-title"><h2>Saatlik hava ve deniz özeti</h2><strong>'+E(point.name)+'</strong></div><div class="weather-date">'+dateControls(false)+'</div><div class="actions weather-actions">'+btn("Akıllı Av Analizi","adv")+btn("CSV indir","csv","outline")+'</div></div>'+conditions(r)+'</section>':'';
  const controls=card("Av noktasını seç",pointSelect()+'<div class="form-row">'+input("lat","Enlem",point.lat,"number",'step="any"')+input("lon","Boylam",point.lon,"number",'step="any"')+'</div>'+select("days",[1,3,5,7],days,"Tahmin günü")+'<div class="actions weather-fetch">'+btn(busy?"Veriler alınıyor…":"Tahmini getir","fetch")+btn("♡ Favori","favAdd","outline")+'</div><div class="selected-point-summary"><small>SEÇİLİ NOKTA</small><strong>'+E(point.name)+'</strong><small>'+E(point.lat.toFixed(5))+'°, '+E(point.lon.toFixed(5))+'°</small></div><p class="muted weather-hint">168 kıyı referansı yaklaşık konumludur. Haritada + imleci ile kesin av noktanızı seçin; yerel yasakları kontrol edin.</p>');
- const mapCard='<section id="mapCard" class="card map-card"><div class="map-card-heading"><h2 id="mapHeading">Kıyı haritası</h2><button id="mapFullscreen" class="btn outline map-fullscreen-btn" type="button" aria-controls="map" aria-expanded="false">⛶ Tam ekran</button></div>'+fullMapToolbar()+windMapControls(r)+'<div id="map" class="map"></div><p class="map-compact-note">Kuzey yukarıdadır · Ok estiği, rüzgâr adı geldiği yönü gösterir. '+link("https://www.windy.com/?"+point.lat+","+point.lon+",12","Windy haritası")+'</p></section>';
+ const mapCard='<section id="mapCard" class="card map-card"><div class="map-card-heading"><h2 id="mapHeading">Kıyı haritası</h2>'+depthControls()+'</div>'+fullMapToolbar()+windMapControls(r)+'<div id="map" class="map"></div>'+depthPanel()+'<p class="map-compact-note">Kuzey yukarıdadır · Ok estiği, rüzgâr adı geldiği yönü gösterir. '+link("https://www.windy.com/?"+point.lat+","+point.lon+",12","Windy haritası")+'</p></section>';
  $("page").innerHTML='<div class="stack weather-dashboard">'+summary+'<div class="layout weather-workspace">'+controls+mapCard+'</div>'+(data?card("Saatlik tahmin",hourlyTable(rows().filter(r=>r.time.startsWith(day)))):card("Tahmin",'<p class="muted">Saatlik hava ve deniz verileri için <strong>Tahmini getir</strong> düğmesini kullanın.</p>'))+'</div>';
  applyMapFullscreen(false);
  $("mapFullscreen").onclick=toggleMapFullscreen;
  $("fullMapFetch").disabled=busy;$("fullMapFetch").onclick=()=>load();
  bindForecastTime("fullMapDay","fullMapHour");
  $("windMotion").onchange=()=>{windAnimation=$("windMotion").checked;windLayer(r)};
- $("windColors").onchange=()=>{windColors=$("windColors").checked;windController?.updateColors?.();const legend=$("windLegend");if(legend)legend.hidden=!windColors||!$("windFieldStatus").textContent.startsWith("Bölgesel model")};
+ $("windColors").onchange=()=>{windColors=$("windColors").checked;windController?.updateColors?.();const legend=$("windLegend");if(legend)legend.hidden=depthMode||!windColors||!$("windFieldStatus").textContent.startsWith("Bölgesel model")};
  $("point").onchange=()=>{const p=allPoints().find(p=>p.name===$("point").value);if(p){setPoint(p);render()}};$("fetch").disabled=busy;$("fetch").onclick=()=>load();$("favAdd").onclick=()=>{edFav={...point};go("favorites")};
  if(data){bindDate();$("adv").onclick=()=>go("advisor");$("csv").onclick=()=>csv("saatlik-tahmin",["Tarih/saat","Sıcaklık","Yağış","Olasılık","Rüzgâr","Hamle","Rüzgâr adı","Dalga","Basınç","Karar"],rows().map(r=>[r.time,r.temperature,r.rain,r.probability,r.wind,r.gust,M.windName(r.wind_dir,r.wind),r.wave,r.pressure,M.assess(r).short]));document.querySelectorAll("[data-hour]").forEach(el=>el.onclick=()=>{hour=el.dataset.hour;render()})}
  if(window.L){const view=mapView||{center:[point.lat,point.lon],zoom:12};map=L.map("map",{doubleClickZoom:false}).setView(view.center,view.zoom,{animate:false});map.on("moveend",()=>{if(map)mapView={center:map.getCenter(),zoom:map.getZoom()}});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);allPoints().forEach(p=>L.circleMarker([p.lat,p.lon],{radius:4,color:"#087f89",weight:1,fillOpacity:.8}).bindTooltip(p.name).addTo(map).on("click",e=>{L.DomEvent.stopPropagation(e);setPoint(p,true);render()}));L.marker([point.lat,point.lon],{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:"selected-crosshair",html:'<span class="selected-crosshair-center" aria-hidden="true"></span>',iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map);if(r&&M.num(r.wind_dir)!==null&&r.wind>0){L.marker([point.lat,point.lon],{interactive:false,icon:L.divIcon({className:"wind-arrow",html:'<div style="transform:rotate('+((r.wind_dir+180)%360)+'deg);font-size:32px;color:#b52b22;text-shadow:0 0 4px white">↑</div>',iconSize:[32,32],iconAnchor:[16,56]})}).addTo(map)}map.on("click",e=>{setPoint({name:"Özel harita noktası",lat:+e.latlng.lat.toFixed(7),lon:+e.latlng.lng.toFixed(7)},true);render()});windLayer(r)}else $("map").innerHTML='<p class="muted">Harita kütüphanesi bağlanamadı. Koordinat alanlarından nokta seçebilirsiniz.</p>';
+ bindDepth();
 }
 function windowList(ws){return ws.length?ws.map(w=>'<div class="list-item"><div><strong>'+E(stamp(w.start))+' – '+E(w.end.slice(11))+'</strong><small>Ortalama '+w.average+' · en düşük '+w.minimum+'</small></div>'+badge("normal",w.average+"/100")+' <button class="btn outline" data-openhour="'+E(w.start)+'">Analiz</button></div>').join(""):'<p class="muted">İhtiyat kriterlerini karşılayan ileri tarihli av penceresi bulunamadı.</p>'}
 function bindWindows(){document.querySelectorAll("[data-openhour]").forEach(b=>b.onclick=()=>{hour=b.dataset.openhour;day=hour.slice(0,10);go("advisor")})}
