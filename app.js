@@ -1,5 +1,5 @@
 import D from "./data.js?v=marmara-1";
-import * as A from "./accounts.js?v=5-1";
+import * as A from "./accounts.js?v=5-1-mail2";
 import * as Q from "./community.js?v=5-0";
 import * as R from "./regulations.js?v=4-6";
 import * as P from "./pollution.js?v=4-5";
@@ -648,7 +648,7 @@ function accountPage(){
   const old=A.legacy(),has=Object.values(old).some(x=>x.length);
   inner='<section class="card account-form"><h2>Hesabım</h2><div class="account-person"><strong>'+E(u.name)+'</strong><small>'+E(u.email)+'</small><span class="status normal">E-posta doğrulandı</span></div><div class="account-counts">'+[["favorites","Mera / koordinat"],["gear","Malzeme"],["journal","Av kaydı"],["mera-observations","Saha notu"]].map(([key,label])=>'<div><strong>'+A.read(key).length+'</strong><small>'+label+'</small></div>').join("")+'</div><div class="account-actions">'+btn("Favori meralarım","accountFav")+btn("Malzemelerim","accountGear","outline")+btn("Kayıtları yenile","accountReload","outline")+btn("Çıkış yap","accountLogout","outline")+'</div>'+(has?'<div class="account-legacy"><h3>Önceki sürümün yerel kayıtları bulundu</h3><p>Yalnız sizin kayıtlarınızsa ve bu hesaba aktarmak istiyorsanız onaylayın. Mevcut bulut listeleri üzerine yazılmaz; tarayıcıdaki eski kopya silinmez.</p><label><input type="checkbox" id="legacyAgree"> Bu kayıtlar bana ait.</label>'+btn("Boş listelere aktar","accountImport","outline")+'</div>':"")+'</section>';
  } else if(isVerify){
-  inner='<section class="card account-form"><h2>E-postanızı doğrulayın</h2><p>'+E(u?.email||"")+' adresine gönderilen doğrulama bağlantısını açın. Ardından burada devam edin.</p><div class="account-actions">'+btn("Doğruladım, devam et","accountVerify")+btn("E-postayı tekrar gönder","accountResend","outline")+btn("Çıkış yap","accountLogout","outline")+'</div></section>';
+  inner='<section class="card account-form"><h2>E-postanızı doğrulayın</h2><p>'+E(u?.email||"")+' adresine gönderilen doğrulama bağlantısını açın. Ardından burada devam edin.</p><p class="muted">E-posta gelmediyse Spam / Gereksiz / Tanıtımlar klasörlerine bakın ve adresin doğru olduğunu kontrol edin. Yeni hesap oluşturmayın; Firebase gönderim sınırı uygulayabilir.</p><p id="verifyWait" role="status" class="muted"></p><div class="account-actions">'+btn("Doğruladım, devam et","accountVerify")+btn("E-postayı tekrar gönder","accountResend","outline")+btn("Çıkış yap","accountLogout","outline")+'</div></section>';
  } else if(starting){
   inner='<section class="card account-form"><h2>Hesap servisi kontrol ediliyor</h2><p>Biraz bekleyin veya aşağıdan misafir olarak devam edin.</p></section>';
  } else {
@@ -659,14 +659,17 @@ function accountPage(){
  $("page").innerHTML='<div class="account-shell">'+hero+'<div class="account-grid">'+inner+benefits+'</div><div id="accountNotice" role="status" aria-live="polite">'+E(accountNotice)+'</div>'+guest+'</div>';
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
  const notify=s=>{accountNotice=s;if($("accountNotice"))$("accountNotice").textContent=s};
- const run=async fn=>{if(accountWorking)return;accountWorking=true;const controls=[...document.querySelectorAll(".account-shell button,.account-shell input")].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);try{await fn()}catch(e){notify(A.explain(e))}finally{accountWorking=false;controls.forEach(x=>x.disabled=false)}};
+ const run=async fn=>{if(accountWorking)return;accountWorking=true;const controls=[...document.querySelectorAll(".account-shell button,.account-shell input")].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);try{await fn()}catch(e){notify(A.explain(e))}finally{accountWorking=false;controls.forEach(x=>x.disabled=false);paintVerificationWait()}};
+ function paintVerificationWait(){const b=$("accountResend"),status=$("verifyWait");if(!b||!status)return;const seconds=A.verificationDelay(A.user()?.uid);b.disabled=accountWorking||seconds>0;status.textContent=seconds?"Tekrar göndermek için "+Math.floor(seconds/60)+" dk "+seconds%60+" sn bekleyin.":"Doğrulama e-postasını tekrar isteyebilirsiniz.";}
+ paintVerificationWait();
  bind("accLogin",()=>{accountForm="login";accountNotice="";accountPage()});bind("accRegister",()=>{accountForm="register";accountNotice="";accountPage()});bind("accForgot",()=>{accountForm="forgot";accountNotice="";accountPage()});
- if($("accountForm"))$("accountForm").onsubmit=e=>{e.preventDefault();const email=$("accEmail").value,pwd=$("accPass")?.value||"",name=$("accName")?.value||"";if(accountForm==="register"&&pwd!==$("accRepeat").value){notify("Şifreler eşleşmiyor.");return}run(async()=>{if(accountForm==="register"){await A.signUp(name,email,pwd);notify("Doğrulama bağlantısı gönderildi.")}else if(accountForm==="forgot"){await A.resetPassword(email);notify("Hesap varsa şifre sıfırlama bağlantısı gönderildi.")}else await A.login(email,pwd)})};
+ if($("accountForm"))$("accountForm").onsubmit=e=>{e.preventDefault();const email=$("accEmail").value,pwd=$("accPass")?.value||"",name=$("accName")?.value||"";if(accountForm==="register"&&pwd!==$("accRepeat").value){notify("Şifreler eşleşmiyor.");return}run(async()=>{if(accountForm==="register"){await A.signUp(name,email,pwd);notify("Firebase doğrulama e-postasını gönderim için kabul etti. Gelen kutusu ve Spam klasörünü kontrol edin.")}else if(accountForm==="forgot"){await A.resetPassword(email);notify("Hesap varsa şifre sıfırlama bağlantısı gönderildi.")}else await A.login(email,pwd)})};
  bind("accountGuest",()=>run(async()=>{if(A.user())await A.logout();accessMode="guest";accountNotice="";go("weather")}));
  bind("accountLogout",()=>run(async()=>{await A.logout();resetPrivate();accessMode="choose";accountNotice="Oturum kapatıldı.";go("account")}));
- bind("accountVerify",()=>run(()=>A.verifyEmail()));bind("accountResend",()=>run(async()=>{await A.resend();notify("Doğrulama bağlantısı tekrar gönderildi.")}));
+ bind("accountVerify",()=>run(()=>A.verifyEmail()));bind("accountResend",()=>run(async()=>{await A.resend();notify("Firebase tekrar gönderim isteğini kabul etti. Gelen kutusu ve Spam klasörünü kontrol edin.")}));
  bind("accountFav",()=>go("favorites"));bind("accountGear",()=>go("gear"));bind("accountReload",()=>run(()=>A.reloadData()));
  bind("accountImport",()=>run(async()=>{if(!$("legacyAgree").checked){notify("Önce kayıtların size ait olduğunu onaylayın.");return}const old=A.legacy();let moved=0,skipped=0;for(const k of A.keys){if(!old[k].length)continue;if(A.read(k).length){skipped++;continue}if(await A.write(k,old[k]))moved+=old[k].length}notify(moved+" kayıt aktarıldı; "+skipped+" dolu liste atlandı.");accountPage()}));
 }
 
+setInterval(()=>{const b=$("accountResend"),status=$("verifyWait");if(!b||!status)return;const s=A.verificationDelay(A.user()?.uid);b.disabled=accountWorking||s>0;status.textContent=s?"Tekrar göndermek için "+Math.floor(s/60)+" dk "+s%60+" sn bekleyin.":"Doğrulama e-postasını tekrar isteyebilirsiniz.";},1000);
 accountReturn=tabs.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):"weather";tab="account";render();A.start(accountChange);
