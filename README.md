@@ -8,7 +8,7 @@ Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Do�
 2. ZIP'i açın. Dosyaları ve assets klasörünü, **index.html doğrudan repository kökünde** olacak şekilde yükleyin. .nojekyll dosyasını da ekleyin (statik dosyalar).
 3. Settings > Pages > Build and deployment > Source: Deploy from a branch.
 4. Branch: main, folder: /(root), Save.
-5. Pages dağıtımı başarılı olduğunda GitHub'ın gösterdiği bağlantıyı açın. Örneğin hesabınız maakay38 ise https://maakay38.github.io/sahil-deniz/
+5. Pages dağıtımı başarılı olduğunda GitHub'ın gösterdiği bağlantıyı açın. Örneğin hesabınız maakay38 ise https://maakay38.github.io/merapusula/
 
 Güncelleme için aynı repository üzerinde değiştirdiğiniz dosyaları commit edin. Bu paket kaynak kodudur; EXE ve Python kurulumu gerektirmez. Test dosyaları yayın için zorunlu değildir.
 
