@@ -1,7 +1,7 @@
 import D from "./data.js?v=marmara-1";
-export const repo="https://github.com/maakay38/sahil-deniz";
+export const repo="https://github.com/maakay38/merapusula";
 export const approval="av-raporu-onayli";
-export const api="https://api.github.com/repos/maakay38/sahil-deniz/issues?state=open&labels="+approval+"&sort=created&direction=desc&per_page=100";
+export const api="https://api.github.com/repos/maakay38/merapusula/issues?state=open&labels="+approval+"&sort=created&direction=desc&per_page=100";
 export const marker="SAHIL-AV-RAPORU-V1";
 export const regions=[...new Set(Object.values(D.locationGroups))].sort((a,b)=>a.localeCompare(b,"tr"));
 export const species=["Belirtilmedi",...D.species];
