@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V5.0 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V5.1 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -73,3 +73,22 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 - Varsayılan geniş bölge, isteğe bağlı hazır mera adı; kesin koordinat, favoriler veya GPS gönderilmez. Av günü/zamanı, tür, takım, yem, hava/su gözlemi, sonuç ve boş av bildirimi. Fotoğraf GitHub ekranında eklenir; yalnız GitHub user-attachments görsel bağlantısı gösterilir.
 - Moderasyon: Issues > ilgili rapor > içeriği kontrol et > av-raporu-onayli etiketi. İş akışı ilk raporda iki etiketi kurar; düzenlenen/yeniden açılan raporların onay etiketi kaldırılır. Actions > Av raporu moderasyonu > Run workflow ile etiketleri önceden oluşturabilirsiniz. Onayı kaldırmak veya Issue’yu kapatmak akıştan kaldırır; GitHub üzerindeki açık veri silinmiş olmaz. Moderasyon iş akışı kısa süreli asenkron gecikmeye tabidir.
 - En yeni 100 açık onaylı Issue, filtreler ve rapor sayıları; tarayıcı 5 dakikada bir yeniler. GitHub anonim API IP başına 60 istek/saat sınırı vardır. Erişim hatasında akış gizlenir. Kişisel beyan, bilimsel ölçüm veya av garantisi değildir. V4.7 Av TV entegrasyonu yapılmadı.
+
+
+## V5.1 · Üyelik ve misafir modu (kurulum gerekli)
+
+GitHub Pages statik barındırır; gerçek kayıt için ayrı Firebase Spark projesi gereklidir. Ücretsiz kota sınırları geçerlidir. Üyeler profil kullanıcı adı belirler; oturum e-posta ve şifreyle açılır; e-posta doğrulaması ve şifre sıfırlama desteklenir. Firebase hesabı dışındaki kişilere hiçbir şifre gönderilmez. Uygulama şifreyi saklamaz. SDK oturum verisini tarayıcı oturumunda tutar.
+
+1. Firebase Console https://console.firebase.google.com/ üzerinde yeni ücretsiz proje oluşturun (Analytics şart değil; ödeme planına geçmeyin).
+2. Add app > Web app ile ekleyin. Web public yapılandırmasındaki apiKey, authDomain, projectId, appId alanlarını account-config.js içindeki firebaseConfig nesnesine girin. Admin/servis hesabı özel anahtarını ASLA paylaşmayın.
+3. Authentication > Sign-in method > Email/Password etkinleştirin. Settings > Authorized domains > maakay38.github.io ekleyin. Şifre ilkesini en az 10 karakter olarak ayarlayın.
+4. Firestore Database > Create database > Standard edition, Production mode. Rules ekranına firestore.rules içeriğini bütünüyle yapıştırın ve Publish. Alternatif: Firebase CLI ile bu yeni projeye firestore.rules dağıtımı (firebase deploy --only firestore:rules).
+5. Kullanıcı kaydı, doğrulama bağlantısı, giriş, kayıt, başka hesap ile erişim reddi ve çıkışı test edin. Gerçek doğrulama yapılmadan main dalına almayın.
+
+Üyelerin favori meraları, özel koordinatları, malzemeleri, günlükleri, saha notları ve kontrol listesi /users/{uid}/lists altında saklanır. Fotoğraflı kirlilik kayıtları da özel hesaba gönderilir, kamuya açılmaz. Kurallar yalnız doğrulanmış kendi UID'sine izin verir. Parçalı kayıtlar atomik transaction ile güncellenir; başka cihaz değiştirirse yeniden yükle uyarısı. Misafirler hava, deniz, yasak bölge bilgileri ve Av TV’yi görüntüler. Kişisel kayıtlar ve diğer üye modülleri giriş gerektirir. Eski localStorage kayıtları otomatik aktarılmaz; hesap ekranında yalnız boş listelere açık onayla aktarılabilir. Eski kopyalar silinmez. V5.0 topluluk paylaşımı GitHub üzerinde ayrıca açık rapor olarak kalır.
+
+
+### Google ile giriş
+Authentication > Sign-in method > Add new provider > Google > Enable > Project support email seçin > Save. GitHub Pages alan adı yetkili olmalı. Google girişi popup kullanır; e-posta doğrulanmışsa Firestore erişimi aynı UID kuralıyla devam eder. Farklı Google e-postası ayrı hesap olabilir. Hesap çakışması otomatik veri aktarımı yapmaz. E-posta/şifre, doğrulama ve misafir modları korunur.
+
+V5.1 son kontrol: hesap değişimlerinde kişisel seçim, tarama ve ekipman önbellekleri temizlenir. Test ortamındaki security-check.html gerçek Firebase izinlerini geçici kayıtlar ve sentetik başka UID ile sınar; kişisel listeleri değiştirmez.
