@@ -44,6 +44,7 @@ async function requestGrid(points,date,days,signal){
  const response=await fetch("https://api.open-meteo.com/v1/forecast?"+q,{signal});
  if(!response.ok)throw Error("Wind grid HTTP "+response.status);
  const raw=await response.json();if(!Array.isArray(raw)||raw.length!==coords.length)throw Error("Invalid wind grid");
+ if(signal.aborted)throw Error("Cancelled wind grid");
  cache.set(key,{at:Date.now(),data:raw});while(cache.size>9)cache.delete(cache.keys().next().value);return raw;
 }
 function hourGrid(points,raw,time){
@@ -54,13 +55,13 @@ function hourGrid(points,raw,time){
 }
 export function mountWind({map,container,row,days,showColors,onStatus}){
  let stopped=false,moving=false,w=0,h=0,grid=null,regional=false,particles=[],spawnCells=[],spawnTotal=0,prev=0,clock=0,frame=0,request=null,timer=0,seq=0;
- const fallback=vector(row.wind,row.wind_dir),ratio=Math.min(window.devicePixelRatio||1,2);
+ const ratio=Math.min(window.devicePixelRatio||1,2);
  const flow=document.createElement("canvas"),color=document.createElement("canvas");
  flow.className="wind-flow-canvas";color.className="wind-color-canvas";
  flow.setAttribute("aria-hidden","true");color.setAttribute("aria-hidden","true");container.append(color,flow);
  const ctx=flow.getContext("2d"),heat=color.getContext("2d");
- if(!ctx||!heat){flow.remove();color.remove();return ()=>{}}
- function lookup(x,y){return grid?sample(grid,x,y,w,h):fallback}
+ if(!ctx||!heat){flow.remove();color.remove();onStatus("unavailable");return {updateColors(){},stop(){}}}
+ function lookup(x,y){return grid?sample(grid,x,y,w,h):null}
  function stepVector(x,y,k){
   const p=lookup(x,y);if(!p)return [0,0];
   const mag=Math.hypot(p.u,p.v);if(mag<.3)return [0,0];
@@ -107,10 +108,10 @@ export function mountWind({map,container,row,days,showColors,onStatus}){
  }
  function render(t){
   if(stopped||!flow.isConnected)return;
-  const changed=resize();if(changed&&!moving)schedule();
+  const changed=resize();if(changed&&!moving){seq++;if(request)request.abort();grid=null;regional=false;particles=[];paintColors();onStatus("loading");schedule()}
   const dt=Math.min(.055,Math.max(0,prev?(t-prev)/1000:0));prev=t;clock+=dt;
   ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
-  if(!moving)for(let i=0;i<particles.length;i++){
+  if(!moving&&regional)for(let i=0;i<particles.length;i++){
    let p=particles[i],v=stepVector(p.x,p.y,p.k);p.x+=v[0]*dt;p.y+=v[1]*dt;p.age+=dt;
    if(p.x< -80||p.x>w+80||p.y< -80||p.y>h+80||p.age>p.life)p=particles[i]=seed();
    if(clock-p.last>.045){p.trail.push([p.x,p.y,clock]);p.last=clock}
@@ -134,12 +135,13 @@ export function mountWind({map,container,row,days,showColors,onStatus}){
   try{
    const points=gridPoints(map,w,h),raw=await requestGrid(points,row.time.slice(0,10),days,ctl.signal);
    if(stopped||id!==seq||moving)return;grid=hourGrid(points,raw,row.time);regional=true;paintColors();seedAll();onStatus("regional");
-  }catch{if(!stopped&&id===seq&&!moving){grid=null;regional=false;paintColors();seedAll();onStatus("point")}}
+  }catch{if(!stopped&&id===seq&&!moving){grid=null;regional=false;paintColors();seedAll();onStatus("unavailable")}}
   finally{clearTimeout(timeout);if(request===ctl)request=null}
  }
- function schedule(){clearTimeout(timer);timer=setTimeout(refresh,380)}
- function onStart(){moving=true;seq++;if(request)request.abort();clearTimeout(timer);color.hidden=true;ctx.clearRect(0,0,w,h);onStatus("loading")}
- function onEnd(){moving=false;resize();grid=null;regional=false;paintColors();seedAll();schedule()}
+ function schedule(){clearTimeout(timer);timer=setTimeout(refresh,650)}
+ const gestures=new Set();
+ function onStart(e){gestures.add(e.type.startsWith("zoom")?"zoom":"move");moving=true;seq++;if(request)request.abort();clearTimeout(timer);grid=null;regional=false;particles=[];color.hidden=true;ctx.clearRect(0,0,w,h);onStatus("moving")}
+ function onEnd(e){gestures.delete(e.type.startsWith("zoom")?"zoom":"move");if(gestures.size)return;moving=false;resize();grid=null;regional=false;particles=[];paintColors();onStatus("loading");schedule()}
  map.on("movestart zoomstart",onStart);map.on("moveend zoomend",onEnd);
  resize();refresh();frame=requestAnimationFrame(render);
  return {updateColors:paintColors,stop(){stopped=true;seq++;clearTimeout(timer);if(request)request.abort();cancelAnimationFrame(frame);map.off("movestart zoomstart",onStart);map.off("moveend zoomend",onEnd);color.remove();flow.remove()}};

@@ -13,3 +13,5 @@ test("invalid record and oversized data fail safely",()=>{
  assert.throws(()=>A.encode(null),/Geçersiz/);
  assert.throws(()=>A.encode(["x".repeat(4800001)]),/depolama sınırına/);
 });
+
+test("guest cannot export or delete member data",async()=>{await assert.rejects(()=>A.exportData(),/doğrulanmış/);await assert.rejects(()=>A.deleteOwnAccount(),/doğrulanmış/);});

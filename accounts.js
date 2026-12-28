@@ -143,3 +143,31 @@ export async function write(k,value){
   records[k]=decode(parts);versions[k]=expected+1;return true
  }finally{if(g===generation)pending=false}
 }
+
+export async function exportData(){
+ if(!member()||pending)throw Error("Önce doğrulanmış hesabınızla giriş yapın; kayıt işleminin bitmesini bekleyin.");
+ const uid=profile.uid,g=generation;const lists=await Promise.all(keys.map(k=>loadKey(uid,k)));
+ if(g!==generation||!member()||profile.uid!==uid)throw Error("Oturum değişti. Dışa aktarma iptal edildi.");
+ return {format:"sahil-deniz-private-v1",exportedAt:new Date().toISOString(),profile:{name:profile.displayName||"Balıkçı",email:profile.email},records:Object.fromEntries(keys.map((k,i)=>[k,lists[i].value]))};
+}
+export function deletionMethod(){const providers=auth?.currentUser?.providerData||[];return providers.some(p=>p.providerId==="google.com")?"google":providers.some(p=>p.providerId==="password")?"password":null}
+export async function deleteOwnAccount(password=""){
+ if(!member()||pending)throw Error("Önce doğrulanmış hesabınızla giriş yapın.");
+ const u=auth.currentUser,uid=u.uid,method=deletionMethod();
+ if(!method)throw Error("Bu giriş yöntemiyle hesap silme desteklenmiyor.");
+ if(method==="google"){const provider=new T.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await T.reauthenticateWithPopup(u,provider)}
+ else {if(!password)throw Error("Mevcut şifrenizi girin.");await T.reauthenticateWithCredential(u,T.EmailAuthProvider.credential(u.email,password))}
+ if(!member()||auth.currentUser?.uid!==uid||pending)throw Error("Oturum değişti veya başka bir kayıt işlemi başladı.");
+ pending=true;const g=generation;let purged=false;
+ try{
+  await S.runTransaction(db,async tx=>{
+   if(auth.currentUser?.uid!==uid||generation!==g)throw Error("Oturum değişti.");
+   await Promise.all(keys.map(k=>tx.get(root(uid,k))));
+   for(const k of keys){for(let i=0;i<MAX;i++)tx.delete(chunkRef(uid,k,i));tx.delete(root(uid,k))}
+  });
+  purged=true;
+  if(g!==generation||auth.currentUser?.uid!==uid)throw Error("Oturum değişti.");
+  records=blank();versions={};await T.deleteUser(u);
+ }catch(e){if(purged)throw Error("Özel bulut kayıtları silindi ancak üyelik silinemedi: "+explain(e)+" Hesabı tekrar doğrulayarak silmeyi deneyin.");throw e}
+ finally{if(g===generation)pending=false}
+}

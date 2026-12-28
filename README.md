@@ -1,4 +1,4 @@
-# Sahil-Deniz Durumu ve Av Kararı — V5.1 WEB Edition
+# Sahil-Deniz Durumu ve Av Kararı — V5.2 WEB Edition
 
 Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
@@ -28,7 +28,7 @@ Open-Meteo ücretsiz uç noktaları ticari olmayan kullanım ve kullanım sını
 
 ## Özellikler ve veri saklama
 
-168 kıyı referansı, özel harita koordinatı, saatlik tahminler, av radarı, akıllı av analizi, skor, deniz analizi, favoriler, balık ansiklopedisi, av malzemeleri, av günlüğü ve kontrol listesi. Favori, envanter ve günlük kayıtları tarayıcı localStorage alanında kalır; sunucuya veya GitHub'a gönderilmez. Tarayıcı verileri silinirse kayıtlar silinebilir. Masaüstü V2.2 SQLite/kayıtları otomatik taşınmaz. Günlük ve tahmin CSV dışa aktarımı var. Kullanılan koordinat harita ve tahmin servislerine gönderilir. Mevzuat bilgileri önceki sürümden taşınmıştır ve canlı mevzuat sorgusu değildir.
+168 kıyı referansı, özel harita koordinatı, saatlik tahminler, av radarı, akıllı av analizi, skor, deniz analizi, favoriler, balık ansiklopedisi, av malzemeleri, av günlüğü ve kontrol listesi. V5.0 ve öncesinde favori, envanter ve günlük kayıtları tarayıcı localStorage alanında kalır; sunucuya veya GitHub'a gönderilmez. Tarayıcı verileri silinirse kayıtlar silinebilir. Masaüstü V2.2 SQLite/kayıtları otomatik taşınmaz. Günlük ve tahmin CSV dışa aktarımı var. Kullanılan koordinat harita ve tahmin servislerine gönderilir. Mevzuat bilgileri önceki sürümden taşınmıştır ve canlı mevzuat sorgusu değildir.
 
 ## Test
 
@@ -55,7 +55,7 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 
 ## V4.5 · Müsilaj ve Kirlilik Radarı
 
-- Marmara ve diğer seçili kıyılarda yerel fotoğraflı saha gözlemleri; harita, 1 km yakınlık ve 24 saat/7 gün filtreleri, JSON yedekleme (en çok 30 kayıt, bu tarayıcıda). Kayıtlar çevrimiçi paylaşılmaz veya otomatik ihbar edilmez.
+- Marmara ve diğer seçili kıyılarda yerel fotoğraflı saha gözlemleri; harita, 1 km yakınlık ve 24 saat/7 gün filtreleri, JSON yedekleme (en çok 30 kayıt, V5.1 itibarıyla özel hesapta). Kayıtlar çevrimiçi paylaşılmaz veya otomatik ihbar edilmez.
 - Open-Meteo geçmiş model yağışı: son 24/72 tamamlanmış saat; eksik saat varsa toplam yok. Yağış, kirlilik veya müsilaj ölçümü değildir. 10/20 mm dikkat eşikleri uygulama içi bağlamdır, bilimsel kirlilik sınırı değildir.
 - Ciddi şüphe bildiriminde avı erteleme ve ALO 181/resmi kaynak bağlantıları; kayıt yokluğu temiz su anlamına gelmez. Hava ve Deniz ile Akıllı Av Analizi ekranlarında ayrı yerel gözlem uyarısı.
 - `node test_pollution.mjs` ile hesaplama testleri.
@@ -65,7 +65,7 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 
 - 6/2 Tebliğ (2024/21), 2025/12 ve 16.09.2026 tarihli 2026/26 değişikliği. Marmara ve yakın Ege'deki dört koordinatlı poligon; Gökçeada kıyı referansı ve iki Boğaz trafik şeridi hatırlatması (şerit geometrisi yoktur).
 - Nokta-poligon kontrolü ve 250 m uygulama yakınlık uyarısı (hukuki tampon değildir); haritada çakışma olmaması av izni değildir. Yasak alanlarda av analizi, jig ve saatlik skor durdurulur; radar ve korunaklı mera önerilerinden çıkarılır.
-- Tür/tarih/boy/adet bilgileri, 2026 Çizelge 1 korunan türler, kullanıcının bildirdiği yüzme alanı, liman, askeri alan ve trafik şeridi koşulları. Sınırlar tam kapsayıcı değildir, resmi kaynaklar kontrol edilmeli. `node test_regulations.mjs`.
+- Tür/tarih/boy/adet bilgileri, 2026 Çizelge 1 korunan türler, kullanıcının bildirdiği yüzme alanı, liman, askeri alan ve trafik şeridi koşulları. Sınırlar tam kapsayıcı değildir, resmi kaynaklar kontrol edilmeli. Mevzuat verileri resmi kaynaklarla ayrıca kontrol edilmelidir.
 
 ## V5.0 · Balıkçı Topluluğu ve Canlı Av Raporları
 
@@ -75,7 +75,7 @@ Mevcut 45 tür için 12 aylık takvim; 18 türde bilimsel/tarihsel bölgesel kay
 - En yeni 100 açık onaylı Issue, filtreler ve rapor sayıları; tarayıcı 5 dakikada bir yeniler. GitHub anonim API IP başına 60 istek/saat sınırı vardır. Erişim hatasında akış gizlenir. Kişisel beyan, bilimsel ölçüm veya av garantisi değildir. V4.7 Av TV entegrasyonu yapılmadı.
 
 
-## V5.1 · Üyelik ve misafir modu (kurulum gerekli)
+## V5.1 · Üyelik ve misafir modu (canlı Firebase)
 
 GitHub Pages statik barındırır; gerçek kayıt için ayrı Firebase Spark projesi gereklidir. Ücretsiz kota sınırları geçerlidir. Üyeler profil kullanıcı adı belirler; oturum e-posta ve şifreyle açılır; e-posta doğrulaması ve şifre sıfırlama desteklenir. Firebase hesabı dışındaki kişilere hiçbir şifre gönderilmez. Uygulama şifreyi saklamaz. SDK oturum verisini tarayıcı oturumunda tutar.
 
@@ -92,3 +92,12 @@ GitHub Pages statik barındırır; gerçek kayıt için ayrı Firebase Spark pro
 Authentication > Sign-in method > Add new provider > Google > Enable > Project support email seçin > Save. GitHub Pages alan adı yetkili olmalı. Google girişi popup kullanır; e-posta doğrulanmışsa Firestore erişimi aynı UID kuralıyla devam eder. Farklı Google e-postası ayrı hesap olabilir. Hesap çakışması otomatik veri aktarımı yapmaz. E-posta/şifre, doğrulama ve misafir modları korunur.
 
 V5.1 son kontrol: hesap değişimlerinde kişisel seçim, tarama ve ekipman önbellekleri temizlenir. Test ortamındaki security-check.html gerçek Firebase izinlerini geçici kayıtlar ve sentetik başka UID ile sınar; kişisel listeleri değiştirmez.
+
+
+## V5.2 — Kararlılık ve kullanıcı deneyimi
+
+- Harita kaydırma/yakınlaştırma sırasında renk ölçeğinin yüksekliği sabit; bölgesel rüzgâr yüklenirken tüm haritaya nokta verisi çizilmez. Hareket bitince istek 650 ms gecikmeli, eski istekler iptal edilir.
+- Kayıt dışa aktarma ve yeniden doğrulama ile hesap/özel listeleri silme. Üçüncü taraf paylaşımları ve eski yerel kayıtlar kapsam dışı.
+- Gizlilik ve veri kullanımı sayfası yalnız teknik bilgilendirmedir; resmi aydınlatma ve özel destek kanalı ayrıca tamamlanacaktır.
+- Çevrimdışı ve 60 dakikadan eski tahmin bilgisi; npm test tüm mevcut test dosyalarını çalıştırır.
+- V5.1'in özel listeler için Firebase Cloud Firestore sistemi korunur; önceki localStorage açıklamaları yalnız eski sürümler için geçerlidir.

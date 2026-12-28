@@ -146,3 +146,17 @@ body.map-full-open{overflow:hidden}
 /* V5.1: Google authentication alongside email and guest mode */
 .account-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:46px;margin:12px 0 8px;padding:10px 14px;border:1px solid #c9d1d8;border-radius:10px;background:#fff;color:#203746;font:inherit;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
 .account-google:hover:not(:disabled){background:#f5f9fc;border-color:#7aa7c2}.account-google:focus-visible{outline:3px solid #198ab0;outline-offset:2px}.account-google:disabled{opacity:.55;cursor:not-allowed}.account-google-letter{font-size:21px;line-height:1;font-weight:800;color:#4285f4}.account-or{display:flex;align-items:center;gap:10px;color:#657d8b;font-size:12px;margin:12px 0}.account-or:before,.account-or:after{content:"";height:1px;background:#dbe4e8;flex:1}.account-google-hint{margin-top:8px;font-size:12px}
+
+/* V5.2: preserve map geometry while regional wind data is reloaded. */
+.wind-legend[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+.wind-map-note{min-height:2.8em;line-height:1.35;overflow-wrap:anywhere}
+.forecast-stale{color:#ad4b12!important;font-weight:700}
+.network-status{display:block;padding:6px 10px;background:#fff1d5;color:#794b0b;border-radius:6px;font-size:12px}
+.network-status[hidden]{display:none}
+.account-privacy{border:1px solid #d1e3e5;border-radius:9px;padding:12px;margin-top:14px}
+.account-privacy summary{cursor:pointer;font-weight:700;color:#0d5b68}
+.account-privacy hr{border:0;border-top:1px solid #dbe4e6;margin:14px 0}
+.account-privacy label{display:block;margin:8px 0}
+.account-privacy .btn{margin:6px 0}
+.btn.danger-outline{color:#a91c35;background:#fff;border:1px solid #d86a7c}
+.account-data-link{font-size:12px;color:var(--muted);margin:8px 0}
