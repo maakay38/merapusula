@@ -175,3 +175,13 @@ body.map-full-open{overflow:hidden}
 .account-hero small{color:#e9bd67}
 .footer-brand{color:#0d6574}
 @media(max-width:420px){.mobile-header .home-brand strong{font-size:15px}.mobile-header .home-brand small{font-size:9px}.mobile-header .home-brand{gap:5px}.mobile-header .mobile-tv{padding:6px 7px}.mobile-header #menu-toggle{padding:6px 8px}}
+
+/* V5.4 · Mobil: harita ve tahmin blokları bitişik; masaüstü düzeni korunur. */
+@media (max-width:850px){
+  .weather-dashboard > .weather-workspace{display:contents}
+  .weather-workspace > .card:first-child{order:0}
+  .weather-workspace > .map-card{order:1;scroll-margin-top:64px}
+  .weather-dashboard > .weather-summary{order:2}
+  .weather-dashboard > .card:last-child{order:3}
+  .weather-dashboard > *, .weather-workspace > .card{min-width:0}
+}
