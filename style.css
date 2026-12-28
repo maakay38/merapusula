@@ -160,3 +160,18 @@ body.map-full-open{overflow:hidden}
 .account-privacy .btn{margin:6px 0}
 .btn.danger-outline{color:#a91c35;background:#fff;border:1px solid #d86a7c}
 .account-data-link{font-size:12px;color:var(--muted);margin:8px 0}
+
+/* V5.3: MeraPusula brand — stable layout, contrast and compact navigation. */
+.sidebar{background:linear-gradient(155deg,#081e2d,#123a4a)}
+.brand-word{white-space:nowrap;font-weight:800;letter-spacing:-.035em}
+.brand-word span{color:#16d4e3}
+.sidebar .brand strong{font-size:21px}
+.sidebar .brand small{font-size:10.5px;line-height:1.35}
+.brand img{filter:none}
+.mobile-header{background:#081e2d}
+.mobile-header .home-brand strong{font-size:17px}
+.mobile-header .home-brand small{font-size:10px}
+.account-hero{background:linear-gradient(130deg,#081e2d,#0b5365)}
+.account-hero small{color:#e9bd67}
+.footer-brand{color:#0d6574}
+@media(max-width:420px){.mobile-header .home-brand strong{font-size:15px}.mobile-header .home-brand small{font-size:9px}.mobile-header .home-brand{gap:5px}.mobile-header .mobile-tv{padding:6px 7px}.mobile-header #menu-toggle{padding:6px 8px}}

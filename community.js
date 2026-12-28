@@ -29,7 +29,7 @@ export function issueLink(o,t=today()){
  const r=verify(o,t);if(!r)throw Error("Rapor alanlarını kontrol edin.");
  const json=JSON.stringify(r).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/`/g,"\\u0060");
  const title="[AV RAPORU] "+r.region+" · "+r.outcome+" · "+r.date;
- const body="<!-- "+marker+" -->\n**Sahil-Deniz topluluk raporu**\n\n"+r.date+" · "+r.period+" · "+r.region+" · "+r.place+"\n\n"+r.fish+" · "+r.method+" · "+r.outcome+"\n\nRapor verisi (değiştirmeyin):\n\n```json\n"+json+"\n```\n\n### İsteğe bağlı fotoğraf\nBu satırın altına fotoğraf sürükleyip bırakabilirsiniz. Yüz, plaka, özel konum veya GPS/EXIF bilgisi içeren fotoğraf yüklemeyin. Bu kayıt GitHub üzerinde herkese açıktır; uygulamada yayınlanması yönetici onayına bağlıdır.";
+ const body="<!-- "+marker+" -->\n**MeraPusula topluluk raporu**\n\n"+r.date+" · "+r.period+" · "+r.region+" · "+r.place+"\n\n"+r.fish+" · "+r.method+" · "+r.outcome+"\n\nRapor verisi (değiştirmeyin):\n\n```json\n"+json+"\n```\n\n### İsteğe bağlı fotoğraf\nBu satırın altına fotoğraf sürükleyip bırakabilirsiniz. Yüz, plaka, özel konum veya GPS/EXIF bilgisi içeren fotoğraf yüklemeyin. Bu kayıt GitHub üzerinde herkese açıktır; uygulamada yayınlanması yönetici onayına bağlıdır.";
  return repo+"/issues/new?"+"title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body);
 }
 export function parseIssue(item,t=today()){
