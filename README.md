@@ -1,6 +1,6 @@
-# Sahil-Deniz Durumu ve Av Kararı — V5.2 WEB Edition
+# MeraPusula — Akıllı Balık Avlama Rehberi · V5.3 WEB Edition
 
-Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
+Mehmet Akif AKAY'ın kıyı balıkçılığı uygulamasının web sürümü. Doğru mera. Doğru zaman. Bilinçli av. Kurulum gerektirmeyen, Türkçe, mobil uyumlu HTML/CSS/JavaScript uygulaması.
 
 ## GitHub Pages ile ücretsiz yayın
 
@@ -101,3 +101,7 @@ V5.1 son kontrol: hesap değişimlerinde kişisel seçim, tarama ve ekipman önb
 - Gizlilik ve veri kullanımı sayfası yalnız teknik bilgilendirmedir; resmi aydınlatma ve özel destek kanalı ayrıca tamamlanacaktır.
 - Çevrimdışı ve 60 dakikadan eski tahmin bilgisi; npm test tüm mevcut test dosyalarını çalıştırır.
 - V5.1'in özel listeler için Firebase Cloud Firestore sistemi korunur; önceki localStorage açıklamaları yalnız eski sürümler için geçerlidir.
+
+## V5.3 — MeraPusula marka geçişi
+
+Yeni marka adı, vektör pusula/balık amblemi, favicon, sayfa başlıkları, marka sloganı ve gizlilik ekranı. Önceki GitHub Pages adresi, Firebase projesi, hesap kimlikleri, kişisel kayıt formatları, topluluk deposu ve tüm V5.2 işlevleri korunmuştur. SVG amblem onaylanan görselin web için yeniden çizilmiş sürümüdür.

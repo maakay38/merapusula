@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MeraPusula deniz pusulası">
+<title>MeraPusula</title>
+<defs><linearGradient id="sea" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#16d4e3"/><stop offset="1" stop-color="#05b9d3"/></linearGradient></defs>
+<circle cx="256" cy="256" r="239" fill="#081e2d"/>
+<circle cx="256" cy="256" r="200" fill="none" stroke="url(#sea)" stroke-width="8"/>
+<g fill="#081e2d"><path d="M220 44h72v23h-72zM220 445h72v23h-72zM44 220h23v72H44zM445 220h23v72h-23z"/></g>
+<path d="M256 4l35 88-35-24-35 24z" fill="#e9bd67"/>
+<path d="M256 4l35 88-35-24z" fill="#cfa04d"/>
+<path d="M4 256l90-14v28zM508 256l-90 14v-28zM256 508l-14-90h28z" fill="#16d4e3"/>
+<g fill="none" stroke="#16d4e3" stroke-linecap="round">
+<path d="M142 157c39-14 59-13 86-9 37 6 69 14 70-11 2-20-23-25-39-17" stroke-width="5"/>
+<path d="M113 194c34-23 67-22 104-18 22 3 35 4 49-5M130 216c20-10 39-15 62-16" stroke-width="5"/>
+</g>
+<!-- Swept silver fish, rising across compass and wind. -->
+<g fill="#f2f7fa">
+<path d="M94 332c22-10 44-7 63 7 21-39 56-78 100-112 34-26 81-48 135-51 11 0 14 5 7 13-11 12-20 23-25 35 11-2 25-9 36-15-15 24-36 43-63 54-16 15-35 25-56 31l-28 62-5-26-39 34 16-40c-28 15-56 34-77 54l-22 41c-4-25-14-44-32-59l-35-17 72 3c-18-13-30-20-47-24z"/>
+<path d="M174 283c36-48 75-70 114-82l-48 6-16-9 43-5-31-9 52-2 21-16c24-4 47-5 71-5-58 11-110 35-153 72z"/>
+<path d="M262 290l-33 47 20-5 18-30z"/>
+</g>
+<g fill="#081e2d">
+<path d="M133 372c42-59 88-99 145-135 31-20 69-37 111-52-82 42-166 102-256 187z"/>
+<path d="M310 234c-8 21-1 34 19 36-8 9-25 11-37 4-12-8-11-22 18-40z"/>
+<path d="M284 273c11 10 24 12 36 8-13 12-40 12-57 3z"/>
+<path d="M393 190c-9 19-15 31-20 37-8 9-17 8-20 3 16-11 21-23 40-40z"/>
+<circle cx="366" cy="195" r="9"/>
+</g>
+<circle cx="366" cy="195" r="3.6" fill="#f2f7fa"/>
+<g fill="#16d4e3"><path d="M150 389c53 8 87-16 137-39 53-24 91-18 135 11-52-17-89-7-134 14-52 25-95 34-138 14z"/><path d="M179 415c43 8 80-10 116-27 42-19 83-18 124 7-53-13-75-4-113 12-47 20-85 28-127 8z"/></g>
+</svg>
