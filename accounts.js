@@ -3,11 +3,12 @@ import { firebaseConfig } from "./account-config.js?v=5-1";
 export const keys=["favorites","gear","journal","mera-observations","pollution","checklist"];
 export const configured=!!(firebaseConfig?.apiKey&&firebaseConfig?.projectId&&firebaseConfig?.authDomain&&firebaseConfig?.appId);
 let auth=null,db=null,F=null,T=null,S=null,profile=null,ready=false,records={},versions={},generation=0,pending=false,initPromise=null;
-let listener=()=>{};
+let listener=()=>{},adminRole=false;
 const blank=()=>Object.fromEntries(keys.map(k=>[k,[]]));
 export const member=()=>!!(profile?.emailVerified&&ready&&auth?.currentUser?.uid===profile.uid);
 export function communitySession(){if(!member())throw Error("Doğrulanmış üyelik gerekli.");return {db,S,uid:profile.uid};}
 export const busy=()=>pending;
+export const isAdmin=()=>member()&&adminRole;
 export const user=()=>profile?{uid:profile.uid,name:profile.displayName||"Balıkçı",email:profile.email,verified:profile.emailVerified}:null;
 export const read=k=>member()&&keys.includes(k)?JSON.parse(JSON.stringify(records[k]||[])):[];
 export const legacy=()=>{let o=blank();for(const k of keys){try{const x=JSON.parse(localStorage.getItem("sahil-v3-"+k)||"[]");if(Array.isArray(x))o[k]=x}catch{}}return o};
@@ -25,7 +26,7 @@ export async function start(onChange){
   }catch(e){listener({state:"error",error:explain(e)});initPromise=null}
  })();return initPromise
 }
-function reset(){ready=false;records=blank();versions={};pending=false}
+function reset(){adminRole=false;ready=false;records=blank();versions={};pending=false}
 async function activate(u){
  const g=++generation;profile=u;reset();
  if(!u){listener({state:"signed-out"});return}
@@ -35,7 +36,10 @@ async function activate(u){
   const result=await Promise.all(keys.map(k=>loadKey(u.uid,k)));
   if(g!==generation)return;
   result.forEach((x,i)=>{records[keys[i]]=x.value;versions[keys[i]]=x.version});
-  ready=true;listener({state:"member"});
+  ready=true;
+  // Role check is always server-side; a failed lookup never grants access.
+  try{const role=await S.getDocFromServer(S.doc(db,"communityAdmins",u.uid));if(g!==generation)return;adminRole=role.exists()&&role.data().enabled===true}catch{if(g!==generation)return;adminRole=false}
+  listener({state:"member"});syncMemberDirectory().catch(()=>{});
  }catch(e){if(g===generation){reset();listener({state:"error",error:explain(e)})}}
 }
 // A local cooldown reduces repeated Firebase verification requests. Firebase remains authoritative.
@@ -63,6 +67,20 @@ async function sendVerification(u){
 }
 
 // Profile and password settings only modify the authenticated Firebase account.
+// Directory is minimal and server rules bind values to the verified Auth token.
+export function directoryFields(claims,stamp){
+ if(claims?.email_verified!==true||typeof claims.email!=="string"||!claims.email||claims.email.length>320)throw Error("Doğrulanmış e-posta gerekli.");
+ const name=typeof claims.name==="string"?claims.name:"Balıkçı";
+ if(name.length>256)throw Error("Profil adı çok uzun.");
+ return {displayName:name,email:claims.email,lastSeen:stamp};
+}
+export async function syncMemberDirectory(){
+ if(!member()||pending)throw Error("Doğrulanmış üyelik gerekli.");
+ const u=auth.currentUser,g=generation;
+ const token=await u.getIdTokenResult();
+ if(g!==generation||auth.currentUser?.uid!==u.uid||pending)throw Error("Oturum değişti.");
+ await S.setDoc(S.doc(db,"memberDirectory",u.uid),directoryFields(token.claims,S.serverTimestamp()));
+}
 export function validateDisplayName(value){
  const name=String(value??"").trim();
  if(name.length<3||name.length>40||/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069@]/.test(name))throw Error("Görünen ad 3–40 karakter olmalı; e-posta veya kişisel iletişim bilgisi kullanmayın.");
@@ -79,7 +97,7 @@ export async function updateDisplayName(value){
  const u=auth.currentUser,name=validateDisplayName(value),g=generation;
  await T.updateProfile(u,{displayName:name});
  if(g!==generation||auth.currentUser?.uid!==u.uid)throw Error("Oturum değişti.");
- profile=u;return name;
+ profile=u;u.getIdToken(true).then(()=>syncMemberDirectory()).catch(()=>{});return name;
 }
 export async function changePassword(current,next){
  if(!member())throw Error("Önce doğrulanmış hesabınızla giriş yapın.");
@@ -204,6 +222,7 @@ export async function deleteOwnAccount(password=""){
    if(auth.currentUser?.uid!==uid||generation!==g)throw Error("Oturum değişti.");
    await Promise.all(keys.map(k=>tx.get(root(uid,k))));
    for(const k of keys){for(let i=0;i<MAX;i++)tx.delete(chunkRef(uid,k,i));tx.delete(root(uid,k))}
+   tx.delete(S.doc(db,"memberDirectory",uid));
   });
   purged=true;
   if(g!==generation||auth.currentUser?.uid!==uid)throw Error("Oturum değişti.");
