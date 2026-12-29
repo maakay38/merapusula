@@ -25,13 +25,14 @@ export function verify(o,t=today()){
  if(["Balık alıkonuldu","Yakala-bırak"].includes(o.outcome)&&o.count===0)return null;
  return {date:o.date,period:o.period,region:o.region,place:o.place,fish:o.fish,outcome:o.outcome,count:o.count===""?null:o.count,method:o.method,bait:clean(o.bait,70),wind:o.wind,wave:o.wave,clarity:o.clarity,note:clean(o.note,400)};
 }
-export function issueLink(o,t=today()){
+export function issueDraft(o,t=today()){
  const r=verify(o,t);if(!r)throw Error("Rapor alanlarını kontrol edin.");
  const json=JSON.stringify(r).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/`/g,"\\u0060");
  const title="[AV RAPORU] "+r.region+" · "+r.outcome+" · "+r.date;
  const body="<!-- "+marker+" -->\n**MeraPusula topluluk raporu**\n\n"+r.date+" · "+r.period+" · "+r.region+" · "+r.place+"\n\n"+r.fish+" · "+r.method+" · "+r.outcome+"\n\nRapor verisi (değiştirmeyin):\n\n```json\n"+json+"\n```\n\n### İsteğe bağlı fotoğraf\nBu satırın altına fotoğraf sürükleyip bırakabilirsiniz. Yüz, plaka, özel konum veya GPS/EXIF bilgisi içeren fotoğraf yüklemeyin. Bu kayıt GitHub üzerinde herkese açıktır; uygulamada yayınlanması yönetici onayına bağlıdır.";
- return repo+"/issues/new?"+"title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body);
+ return {title,body,url:repo+"/issues/new?"+new URLSearchParams({title,body}),blankURL:repo+"/issues/new"};
 }
+export function issueLink(o,t=today()){return issueDraft(o,t).url;}
 export function parseIssue(item,t=today()){
  if(!item||item.pull_request||item.state!=="open"||!Number.isSafeInteger(item.number)||item.number<1||!Array.isArray(item.labels)||!item.labels.some(l=>l?.name===approval)||typeof item.body!=="string"||!item.body.startsWith("<!-- "+marker+" -->")||item.body.length>30000)return null;
  const match=item.body.match(/\n```json\r?\n([^\r\n]+)\r?\n```/);if(!match)return null;
