@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+const app=readFileSync(new URL("./app.js",import.meta.url),"utf8");
+const css=readFileSync(new URL("./style.css",import.meta.url),"utf8");
+test("V5.8 weather layout keeps safety controls and fluid map",()=>{
+ const page=app.slice(app.indexOf("function weatherPage(){"),app.indexOf("function windowList"));
+ assert.match(page,/weather-controls/);
+ assert.match(page,/weather-context/);
+ assert.match(page,/legalInline\(true\)/);
+ assert.match(page,/pollutionInline\(true\)/);
+ assert.match(page,/watchWeatherMapSize\(map,\$\("map"\)\)/);
+ assert.doesNotMatch(page,/selected-point-summary/);
+ assert.match(css,/\.weather-workspace\{align-items:stretch/);
+ assert.match(css,/\.map-card:not\(\.is-full\)>#map\{flex:1 1 0/);
+ assert.match(css,/\.weather-dashboard>\.weather-hourly\{order:3\}/);
+});
+test("resize refreshes only changed dimensions, preserves pan/zoom and disconnects on rerender",()=>{
+ const fn=app.slice(app.indexOf("let weatherResizeObserver"),app.indexOf("function windLayer"));
+ let observer,callback,disconnected=false,calls=[],frames=new Map(),id=0;
+ const map={invalidateSize:o=>calls.push(o)},container={clientWidth:800,clientHeight:300,isConnected:true};
+ const ctx={map,container,ResizeObserver:class{constructor(cb){callback=cb;observer=this}observe(node){assert.equal(node,container)}disconnect(){disconnected=true}},requestAnimationFrame:cb=>{frames.set(++id,cb);return id},cancelAnimationFrame:key=>frames.delete(key)};
+ runInNewContext(fn+"\nwatchWeatherMapSize(map,container);",ctx);
+ const flush=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(cb=>cb())};
+ callback();flush();assert.equal(calls.length,0);
+ container.clientHeight=450;callback();callback();flush();assert.equal(calls.length,1);
+ assert.equal(calls[0].pan,true);assert.equal(calls[0].animate,false);assert.equal(calls[0].debounceMoveend,true);
+ callback();flush();assert.equal(calls.length,1);
+ container.clientHeight=460;callback();runInNewContext("stopWeatherMapResize()",ctx);flush();assert.equal(disconnected,true);assert.equal(calls.length,1);
+});
