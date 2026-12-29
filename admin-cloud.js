@@ -1,0 +1,19 @@
+import * as A from "./accounts.js?v=5-7";
+export const PAGE_SIZE=40;
+export const modes=["members","pending","approved","rejected"];
+export async function adminPageData(mode,cursor=null){
+ if(!modes.includes(mode)||!A.isAdmin())throw Error("Yönetici yetkisi gerekli.");
+ const {db,S,uid}=A.communitySession();
+ const role=await S.getDocFromServer(S.doc(db,"communityAdmins",uid));
+ if(!role.exists()||role.data().enabled!==true)throw Error("Yönetici yetkisi kaldırılmış.");
+ const col=S.collection(db,mode==="members"?"memberDirectory":"communityReports");
+ const parts=mode==="members"?[]:[S.where("status","==",mode)];
+ parts.push(S.orderBy(S.documentId()),S.limit(PAGE_SIZE));
+ if(cursor)parts.push(S.startAfter(cursor));
+ const snap=await S.getDocsFromServer(S.query(col,...parts));
+ return {rows:snap.docs.map(d=>({...d.data(),id:d.id})),cursor:snap.docs.at(-1)||null,more:snap.size===PAGE_SIZE};
+}
+export function matchesMember(row,query){
+ const q=String(query||"").trim().toLocaleLowerCase("tr");
+ return !q||[row.displayName,row.email].some(v=>String(v||"").toLocaleLowerCase("tr").includes(q));
+}
