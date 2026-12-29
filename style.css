@@ -213,3 +213,88 @@ body.map-full-open{overflow:hidden}
 #adminStatus:not(:empty){font-weight:650;color:#14525e;margin:8px 0 0}
 #adminContent table td{overflow-wrap:anywhere}
 @media(max-width:700px){.admin-entry{font-size:11px;padding:6px 8px}.admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tabs button{min-width:0;white-space:normal}.admin-hero{align-items:flex-start}.admin-hero h2{font-size:19px}}
+
+/* V5.8 — fluid workspaces: use available width, keep map and nearby controls aligned. */
+main{max-width:none}
+#page{min-width:0}
+.weather-dashboard,.admin-shell{gap:var(--compact-gap,10px)}
+.weather-controls .weather-hint{margin:0!important;line-height:1.4}
+.weather-controls .weather-fetch{margin:4px 0 5px}
+.weather-context{display:grid;gap:5px;margin-top:9px;border-top:1px solid var(--border);padding-top:8px}
+.weather-context .legal-inline,.weather-context .poll-inline{margin:0;gap:4px;padding:7px;min-width:0}
+.weather-context .legal-inline small,.weather-context .poll-inline small{line-height:1.35;overflow-wrap:anywhere}
+.weather-context .btn{min-height:28px;padding:4px 6px}
+.weather-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}
+.weather-shortcuts #communityShortcut{grid-column:1/-1}
+.weather-shortcuts .btn{min-width:0;min-height:31px;white-space:normal;padding:5px 6px;line-height:1.25;font-size:11px}
+.weather-summary-title h2{margin:0}
+.weather-hourly h2{margin-bottom:5px}
+.weather-hourly .table-scroll{max-height:clamp(235px,37vh,440px)}
+/* Keep the regional legend and live text in the same band; its height never changes
+   when the wind layer moves between loading and regional states at desktop sizes. */
+.wind-map-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin-bottom:5px;min-height:34px}
+.weather-workspace .wind-map-meta .wind-map-note{flex:1 1 185px;min-height:0;margin:0;font-size:10px;line-height:1.35}
+.wind-map-meta .wind-legend{flex:0 1 265px;padding:0;min-width:0}
+.wind-map-meta .wind-scale{min-width:0;flex:1}
+.map-card .map-compact-note{margin:0}
+.map-card-heading{flex-wrap:wrap}
+.point-picker-head{grid-template-columns:minmax(0,1fr) auto;gap:8px 15px}
+.point-picker-head .point-coordinates{display:block;margin-top:3px;font-size:10px;color:var(--muted)}
+.admin-hero p{margin:0}
+.admin-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);align-items:center;gap:7px 12px}
+.admin-toolbar .admin-tabs{grid-column:1/-1}
+.admin-toolbar #adminInfo,.admin-toolbar #adminSearchRow{margin:0}
+.admin-toolbar #adminSearchRow .field{margin:0}
+.admin-toolbar #adminStatus{grid-column:1/-1;margin:0}
+@media(min-width:851px){
+ .weather-workspace{align-items:stretch;grid-template-columns:minmax(230px,265px) minmax(0,1fr)}
+ .weather-workspace>.weather-controls{align-self:start}
+ .weather-workspace>.map-card:not(.is-full){display:flex;flex-direction:column;min-width:0;min-height:0;align-self:stretch}
+ .weather-workspace>.map-card:not(.is-full)>#map{flex:1 1 0;min-height:clamp(245px,31vh,390px);height:0;margin:0 0 6px}
+ .weather-workspace>.map-card:not(.is-full)>:not(#map){flex-shrink:0}
+ .weather-workspace .wind-map-meta{min-height:34px}
+ .weather-workspace .map-card.is-full .wind-map-meta{flex:none;margin:0}
+ .weather-summary-head{align-items:center}
+ .weather-summary-title{min-width:170px}
+ .weather-actions{align-self:center}
+ .account-shell{max-width:1180px;margin:8px auto}
+ .advisor-dashboard,.score-dashboard{align-items:stretch}
+}
+@media(min-width:851px) and (max-width:1100px){
+ .weather-workspace{grid-template-columns:minmax(210px,235px) minmax(0,1fr)}
+}
+@media(max-width:850px){
+ .weather-workspace>.map-card:not(.is-full)>#map{height:clamp(250px,35vh,370px)}
+ .weather-dashboard>.weather-hourly{order:3}
+ .weather-context{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weather-context>.legal-inline:only-child{grid-column:1/-1}
+ .weather-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .weather-shortcuts #communityShortcut{grid-column:auto}
+ .weather-controls .weather-hint{font-size:10px}
+ .point-picker-head{grid-template-columns:1fr}
+ .admin-toolbar{grid-template-columns:minmax(0,1fr)}
+ .admin-toolbar #adminSearchRow,.admin-toolbar #adminStatus{grid-column:1/-1;max-width:none}
+}
+@media(max-width:400px){
+ .weather-context{grid-template-columns:1fr}
+ .weather-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weather-shortcuts #communityShortcut{grid-column:1/-1}
+}
+
+/* Compact risk summaries: keep the warning and its action in one row, not two cards. */
+.weather-context .legal-inline,.weather-context .poll-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 5px}
+.weather-context .legal-inline>div,.weather-context .poll-inline>div{display:contents}
+.weather-context .legal-inline strong,.weather-context .poll-inline strong{grid-column:1;grid-row:1;font-size:11px;align-self:center;line-height:1.25}
+.weather-context .legal-inline small,.weather-context .poll-inline small{grid-column:1/-1;grid-row:2;font-size:10px}
+.weather-context .legal-inline .btn,.weather-context .poll-inline .btn{grid-column:2;grid-row:1;min-height:24px;width:auto;padding:3px 5px;font-size:10px}
+
+/* A loading/ready cycle must not change map geometry and retrigger the wind fetch. */
+@media(min-width:851px){
+ .weather-workspace .wind-map-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:54px;gap:8px}
+ .wind-map-meta .wind-legend{grid-column:1;grid-row:1;min-width:0}
+ .wind-map-meta .wind-map-note{grid-column:2;grid-row:1}
+ .wind-map-meta:has(.wind-legend[hidden]) .wind-map-note{grid-column:1/-1}
+}
+@media(min-width:1101px){
+ .weather-workspace .wind-map-meta{min-height:40px}
+}
