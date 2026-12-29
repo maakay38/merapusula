@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import D from "./data.js?v=5-5-fish";
+import * as M from "./model.js?v=5-5-fish";
+import * as C from "./migration.js";
+import * as R from "./regulations.js";
+import * as J from "./jig.js";
+const r={time:"2026-12-29T09:00",temperature:12,wind:5,gust:8,wave:.1,rain:0,probability:0,weather_code:0};
+test("all 63 choices have complete data, unique names and consistent parent rules",()=>{assert.equal(D.species.length,63);assert.equal(new Set(D.species).size,63);for(const f of D.species){assert.ok(D.profiles[f]&&D.catalog[f]&&D.weights[f]&&D.ranges[f],f);const p=D.sizeAliases[f];if(p){assert.equal(D.catalog[f].latin,D.catalog[p].latin);assert.equal(D.catalog[f].size,D.catalog[p].size);assert.equal(D.catalog[f].limit,D.catalog[p].limit);assert.deepEqual(D.seasonalClosures[f],D.seasonalClosures[p]);assert.equal(R.speciesCheck(f,"2026-12-29").size,D.catalog[p].size);assert.deepEqual(C.eventsFor(f,9),C.eventsFor(p,9));}}});
+test("juvenile protection, adult estimates and inherited palamut closures",()=>{for(const f of ["Defne yaprağı","Çinekop","Kaba çinekop","Kraça","İspendek","Lidaki","Palamut vanozu","Çingene palamudu","Kestane palamudu"]){assert.equal(M.score(r,f).score,null);assert.equal(J.options(f).length,0);assert.equal(C.status(f,12,29),"noTarget");}for(const f of ["Sarıkanat","Kofana","Torik"]){assert.ok(M.score(r,f).score>0);assert.ok(J.options(f).length);}for(const f of ["Torik","Çingene palamudu","Peçuta"]){assert.equal(M.score({...r,time:"2027-08-14T09:00"},f).grade,"AV YASAĞI");assert.equal(R.speciesCheck(f,"2027-08-14").level,"high");}assert.ok(M.score(r,"Sarıkanat").reason.includes("18 cm"));});
