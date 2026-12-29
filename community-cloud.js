@@ -1,4 +1,4 @@
-import * as A from "./accounts.js?v=5-6";
+import * as A from "./accounts.js?v=5-6-1";
 import * as Q from "./community.js?v=5-5-1-report";
 export const MAX_PHOTO=120000;
 export function validPhoto(p){return typeof p==="string"&&p.length<=MAX_PHOTO&&(p===""||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p))}
