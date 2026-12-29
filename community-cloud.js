@@ -1,4 +1,4 @@
-import * as A from "./accounts.js?v=5-6-1";
+import * as A from "./accounts.js?v=5-7";
 import * as Q from "./community.js?v=5-5-1-report";
 export const MAX_PHOTO=120000;
 export function validPhoto(p){return typeof p==="string"&&p.length<=MAX_PHOTO&&(p===""||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p))}
@@ -46,4 +46,4 @@ export async function moderate(id,status,note,expected){
  const s=session();const text=String(note??"").trim().slice(0,200);
  await s.S.runTransaction(s.db,async tx=>{const ref=reportRef(s,id),old=await tx.get(ref);if(!old.exists()||!old.data().updatedAt?.isEqual(expected))throw Error("Rapor değişti. Yenileyip tekrar inceleyin.");tx.update(ref,{status,moderationNote:text,updatedAt:s.S.serverTimestamp()})});
 }
-export function error(e){return e?.code==="permission-denied"?"Topluluk erişimi reddedildi. V5.6 Firebase kurallarının yayınlandığını ve hesabınızın doğrulandığını kontrol edin.":e?.code==="resource-exhausted"?"Firebase kullanım kotası doldu; daha sonra tekrar deneyin.":e?.code==="unavailable"?"Sunucuya ulaşılamıyor. Bağlantıyı kontrol edin.":e?.message||"İşlem tamamlanamadı."}
+export function error(e){return e?.code==="permission-denied"?"Topluluk erişimi reddedildi. V5.7 Firebase kurallarının yayınlandığını ve hesabınızın doğrulandığını kontrol edin.":e?.code==="resource-exhausted"?"Firebase kullanım kotası doldu; daha sonra tekrar deneyin.":e?.code==="unavailable"?"Sunucuya ulaşılamıyor. Bağlantıyı kontrol edin.":e?.message||"İşlem tamamlanamadı."}
