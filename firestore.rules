@@ -67,6 +67,20 @@ service cloud.firestore {
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','moderationNote','updatedAt'])));
       allow delete: if verified() && (resource.data.ownerUid == request.auth.uid || communityAdmin());
     }
+    // Minimal verified member directory; no private lists or passwords.
+    match /memberDirectory/{uid} {
+      allow get: if owns(uid) || communityAdmin();
+      allow list: if communityAdmin() && request.query.limit <= 100;
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasAll(['displayName','email','lastSeen'])
+        && request.resource.data.keys().hasOnly(['displayName','email','lastSeen'])
+        && bounded(request.resource.data.displayName,256)
+        && request.resource.data.displayName == request.auth.token.get('name','Balıkçı')
+        && bounded(request.resource.data.email,320)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.lastSeen == request.time;
+      allow delete: if owns(uid);
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
