@@ -1,5 +1,5 @@
 // V4.3 · historical regional phenology. Months are not detection probabilities.
-import D from "./data.js?v=marmara-1";
+import D from "./data.js?v=5-5-fish";
 export const MONTHS=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 export const sources={
  migration:{name:"İstanbul Üniversitesi, Marmara balık göçleri (tez, bölüm 2.3.1)",url:"https://nek.istanbul.edu.tr/ekos/TEZ/51808.pdf#page=30"},
@@ -43,6 +43,7 @@ export const phenology={
  "Uskumru":[h([6,7,8],"Geçmişte yazın Marmara/Ege'de görülürdü; 1970 civarında Boğaz göçleri kesildi, sonradan sınırlı dönüşler bildirildi.","mackerel")],
  "Kolyoz":[h([6,7,8],"Tarihsel yaz dönemi ve Boğaz geçişleri artık düzenli güncel göç sayılmaz.","mackerel")]
 };
+for(const [alias,parent] of Object.entries(D.sizeAliases||{}))if(phenology[parent])phenology[alias]=phenology[parent];
 export const kinds={migration:"Göç",spawn:"Üreme",shore:"Kıyı kaydı",historic:"Tarihsel kayıt"};
 export const marks={migration:"G",spawn:"Ü",shore:"K",historic:"T"};
 export const dayCount=m=>new Date(Date.UTC(2000,m,0)).getUTCDate();
