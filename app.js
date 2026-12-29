@@ -1,5 +1,6 @@
 import D from "./data.js?v=5-5-fish";
-import * as A from "./accounts.js?v=5-2";
+import * as A from "./accounts.js?v=5-6";
+import * as CC from "./community-cloud.js?v=5-6";
 import * as Q from "./community.js?v=5-5-1-report";
 import * as R from "./regulations.js?v=5-5-fish";
 import * as P from "./pollution.js?v=4-5";
@@ -568,58 +569,100 @@ function tvPage(){
 // V5.0 · Public reports are user-submitted and manually moderated on GitHub.
 let communityTimer=null,communityAbort=null,communityFilter={days:30,region:"",fish:"",outcome:""},communityRecords=[],communityLast=0,communityError="",communityLoading=false;
 function communityPage(){
+ const filter={days:30,region:"",fish:"",outcome:""};
  const group=D.locationGroups[point.name]||Q.regions[0];
  const head='<section class="card community-hero"><div><div class="community-kicker">BALIKÇI TOPLULUĞU</div><h2>Meradan gerçek av raporları</h2><p>Av var mı, hangi takım çalıştı, su nasıldı? Boş avları da paylaşın.</p></div><div class="actions">'+btn("+ Av raporu paylaş","communityCreate")+btn("↻ Yenile","communityRefresh","outline")+'</div></section>';
- const filters='<section class="card community-filters"><div class="community-title"><h2>Canlı rapor akışı</h2><span id="communitySync" class="muted" role="status" aria-live="polite"></span></div><div class="community-filter-grid">'+select("comRange",["Son 7 gün","Son 30 gün","Son 90 gün","Tümü"],communityFilter.days===7?"Son 7 gün":communityFilter.days===90?"Son 90 gün":communityFilter.days===0?"Tümü":"Son 30 gün","Av tarihi")+select("comRegion",["Tüm bölgeler",...Q.regions],communityFilter.region||"Tüm bölgeler","Bölge")+select("comFish",["Tüm türler",...Q.species],communityFilter.fish||"Tüm türler","Balık")+select("comOutcome",["Tüm sonuçlar",...Q.outcomes],communityFilter.outcome||"Tüm sonuçlar","Av sonucu")+'</div><div id="communityStats" class="community-stats"></div><small class="muted">Yalnız yönetici onaylı, açık raporlar · Son 100 gönderi · Kişisel beyan, bilimsel ölçüm veya av garantisi değildir.</small></section>';
- const form='<section class="card community-form" id="communityFormCard" hidden><div class="community-title"><h2>Yeni av raporu</h2><button type="button" class="btn outline" id="communityClose">Kapat</button></div><form id="communityForm"><div class="community-form-grid">'+input("comDate","Av tarihi",Q.today(),"date",'required max="'+Q.today()+'" min="2000-01-01"')+select("comPeriod",Q.periods,"Belirtilmedi","Zaman aralığı")+select("comFormRegion",Q.regions,group,"Bölge")+select("comPlace",[Q.hidden,...Q.places(group)],Q.hidden,"Mera (isteğe bağlı)")+select("comFormFish",Q.species,fish,"Hedef / avlanan tür")+select("comFormOutcome",Q.outcomes,"Boş av","Av sonucu")+input("comCount","Balık adedi (isteğe bağlı)","0","number",'min="0" max="999" step="1" disabled')+select("comMethod",Q.methods,"LRF","Av tekniği")+input("comBait","Yem / jig / takım","","text",'maxlength="70" placeholder="Örn. 5 g jig, silikon"')+select("comWind",Q.winds,"Belirtilmedi","Gözlenen rüzgâr")+select("comWave",Q.waves,"Belirtilmedi","Gözlenen dalga")+select("comClarity",Q.clarity,"Belirtilmedi","Su berraklığı")+'</div><label class="field">Av deneyimi / not<textarea id="comNote" rows="3" maxlength="400" placeholder="Takım, renk, sunum, balığın davranışı… kişisel bilgi veya özel koordinat yazmayın."></textarea></label><div class="community-privacy"><strong>🔒 Mera gizliliği ve fotoğraf</strong><p>Varsayılan olarak sadece geniş bölge paylaşılır; GPS, özel koordinat ve favori kayıtlarınız gönderilmez. İsterseniz hazır kıyı adını seçin. Fotoğrafı bir sonraki GitHub ekranında ekleyebilirsiniz; yüz, plaka, konum/EXIF veya kişisel bilgi paylaşmayın.</p><label class="community-agree"><input type="checkbox" id="comAgree" required> Raporun ve GitHub kullanıcı adımın herkese açık olacağını, uygulama akışına yalnız yönetici onayından sonra gireceğini biliyorum.</label></div><div id="communityFormError" role="alert"></div><div class="actions"><button type="submit" class="btn primary">1 · Gönderimi hazırla</button></div><small class="muted">Ücretsiz GitHub hesabı ve son gönderim onayı gerekir. Önce raporu hazırlayın; hiçbir kayıt otomatik olarak yayınlanmaz.</small><section id="communityPrepared" class="rule-box" hidden><h3>2 · GitHub’a gönder</h3><p>Rapor hazır; henüz kaydedilmedi. Aşağıdaki bağlantıyla GitHub’da açın ve Create düğmesine basın. Ardından yönetici onayı gerekir.</p><div class="actions"><a id="communityIssueLink" class="btn primary" target="_blank" rel="noopener noreferrer">GitHub’da raporu aç ↗</a><a id="communityBlankLink" class="btn outline" target="_blank" rel="noopener noreferrer">Boş GitHub formu ↗</a></div><p class="muted">Bağlantı açılmaz veya 404 verirse boş formu açıp aşağıdaki başlık ve içeriği kopyalayın; orijinal form bu sekmede kalır. Fotoğrafı GitHub’da ekleyebilirsiniz.</p><label class="field">Rapor başlığı<input id="communityDraftTitle" readonly></label><button type="button" id="communityCopyTitle" class="btn outline">Başlığı kopyala</button><label class="field">Rapor içeriği<textarea id="communityDraftBody" readonly rows="4"></textarea></label><button type="button" id="communityCopyBody" class="btn outline">İçeriği kopyala</button><p id="communityCopyStatus" role="status" aria-live="polite"></p></section></form></section>';
+ const filters='<section class="card community-filters"><div class="community-title"><h2>Canlı rapor akışı</h2><span id="communitySync" class="muted" role="status" aria-live="polite"></span></div><div class="community-filter-grid">'+select("comRange",["Son 7 gün","Son 30 gün","Son 90 gün","Tümü"],filter.days===7?"Son 7 gün":filter.days===90?"Son 90 gün":filter.days===0?"Tümü":"Son 30 gün","Av tarihi")+select("comRegion",["Tüm bölgeler",...Q.regions],filter.region||"Tüm bölgeler","Bölge")+select("comFish",["Tüm türler",...Q.species],filter.fish||"Tüm türler","Balık")+select("comOutcome",["Tüm sonuçlar",...Q.outcomes],filter.outcome||"Tüm sonuçlar","Av sonucu")+'</div><div id="communityStats" class="community-stats"></div><small class="muted">Yalnız yönetici onaylı, açık raporlar · En fazla 100 kayıt · Kişisel beyan, bilimsel ölçüm veya av garantisi değildir.</small></section>';
+ const form='<section class="card community-form" id="communityFormCard" hidden><div class="community-title"><h2><span id="comFormTitle">Yeni av raporu</span></h2><button type="button" class="btn outline" id="communityClose">Kapat</button></div><form id="communityForm"><div class="community-form-grid">'+input("comAuthor","Görünen ad",A.user()?.name||"Balıkçı","text",'required minlength="3" maxlength="40"')+''+input("comDate","Av tarihi",Q.today(),"date",'required max="'+Q.today()+'" min="2000-01-01"')+select("comPeriod",Q.periods,"Belirtilmedi","Zaman aralığı")+select("comFormRegion",Q.regions,group,"Bölge")+select("comPlace",[Q.hidden,...Q.places(group)],Q.hidden,"Mera (isteğe bağlı)")+select("comFormFish",Q.species,fish,"Hedef / avlanan tür")+select("comFormOutcome",Q.outcomes,"Boş av","Av sonucu")+input("comCount","Balık adedi (isteğe bağlı)","0","number",'min="0" max="999" step="1" disabled')+select("comMethod",Q.methods,"LRF","Av tekniği")+input("comBait","Yem / jig / takım","","text",'maxlength="70" placeholder="Örn. 5 g jig, silikon"')+select("comWind",Q.winds,"Belirtilmedi","Gözlenen rüzgâr")+select("comWave",Q.waves,"Belirtilmedi","Gözlenen dalga")+select("comClarity",Q.clarity,"Belirtilmedi","Su berraklığı")+'</div><label class="field">Av deneyimi / not<textarea id="comNote" rows="3" maxlength="400" placeholder="Takım, renk, sunum, balığın davranışı… kişisel bilgi veya özel koordinat yazmayın."></textarea></label><div class="community-privacy"><strong>🔒 Mera gizliliği ve fotoğraf</strong><p>Varsayılan olarak sadece geniş bölge paylaşılır; GPS, özel koordinat ve favori kayıtlarınız gönderilmez. İsterseniz hazır kıyı adını seçin. İsteğe bağlı tek fotoğraf ekleyebilirsiniz. Fotoğraf küçültülür ve yeniden kodlanır. Yüz, plaka, özel konum ve kişisel bilgi paylaşmayın.</p><label class="community-agree"><input type="checkbox" id="comAgree" required> Raporun ve görünen adımın doğrulanmış MeraPusula üyelerine, yönetici onayından sonra gösterileceğini biliyorum.</label></div><label class="field">Fotoğraf (isteğe bağlı, JPG / PNG / WebP)<input id="comPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="comPhotoPreview"></div><button type="button" class="btn outline" id="comPhotoRemove">Fotoğrafı kaldır</button><div id="communityFormError" role="alert"></div><div class="actions"><button type="submit" id="comSubmit" class="btn primary">Raporu kaydet ve onaya gönder</button></div><small class="muted">GitHub hesabı gerekmez. Kayıt Firebase veritabanına yapılır.</small></form></section>';
+
+ const sections='<section class="card"><div class="actions">'+btn("Onaylı raporlar","comModeFeed")+btn("Raporlarım","comModeMine","outline")+ '<button class="btn outline" id="comModeAdmin" hidden>⚙ Yönetici onayı</button></div><p id="comStatus" role="status" aria-live="polite"></p></section>';
  const feed='<section class="card community-feed"><div id="communityFeed" class="community-list" aria-live="polite"></div></section>';
- const footer='<section class="card community-policy"><div><strong>Topluluk kuralları</strong><p>Yalnız kendi deneyiminizi paylaşın. Yasaklı av, kişisel bilgi, reklam veya hakaret içeren raporlar onaylanmaz. Yanlış raporlar için ilgili GitHub kaydından bildirimde bulunun. Raporu kapatmak/yönetici onayını kaldırmak akıştan çıkarır; GitHub kaydı herkese açık kalabilir.</p></div>'+link(Q.repo+"/issues?q=is%3Aissue+%22AV+RAPORU%22","Raporlar ve moderasyon")+'</section>';
- $("page").innerHTML='<div class="stack community-page">'+head+form+filters+feed+footer+'</div>';
- const root=$("communityFeed");
- const draw=()=>{
-  if(tab!=="community"||$("communityFeed")!==root)return;
-  const records=Q.filterReports(communityRecords,communityFilter),s=Q.counts(records);
-  $("communityStats").innerHTML=[["Rapor",s.total,""],["Balık bildirimi",s.catches,"catch"],["Boş av",s.empty,"empty"],["Gözlem",s.observations,""]].map(([name,value,cls])=>'<div class="community-stat '+cls+'"><small>'+E(name)+'</small><strong>'+((communityError||(!communityLast&&communityLoading))?'—':value)+'</strong></div>').join("");
-  $("communitySync").textContent=communityLoading?"Raporlar alınıyor…":communityError?"Bağlantı sorunu":communityLast?"Son kontrol: "+new Date(communityLast).toLocaleTimeString("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}):"Henüz kontrol edilmedi";
-  $("communityRefresh").disabled=communityLoading;
-  const state=communityError?'<div class="community-empty error"><strong>'+E(communityError)+'</strong><p>Güncel moderasyon durumu doğrulanamadı. Akış geçici olarak gizlendi.</p></div>':"";
-  if(communityError){root.innerHTML=state;return}
-  if(!records.length){root.innerHTML='<div class="community-empty"><span class="community-empty-icon">⚓</span><h3>'+(communityLoading?"Raporlar yükleniyor":communityRecords.length?"Filtreye uyan rapor yok":"Henüz onaylı av raporu yok")+'</h3><p>'+(communityLoading?"GitHub topluluk kaynağı kontrol ediliyor.":communityRecords.length?"Filtreleri değiştirerek diğer raporlara bakabilirsiniz.":"İlk gerçek raporu paylaşarak topluluğu başlatın. Örnek veya yapay rapor gösterilmez.")+'</p></div>';return}
-  root.innerHTML=records.map(r=>{
-    const cls=r.outcome==="Boş av"?"empty":r.outcome==="Saha gözlemi"?"observe":"catch";
-    const details=[r.method,r.bait,r.wind!=="Belirtilmedi"?"Rüzgâr: "+r.wind:"",r.wave!=="Belirtilmedi"?"Dalga: "+r.wave:"",r.clarity!=="Belirtilmedi"?"Su: "+r.clarity:""].filter(Boolean);
-    return '<article class="community-report"><div class="community-report-head"><div class="community-avatar">'+E(r.author.slice(0,2).toUpperCase())+'</div><div><strong>'+E(r.author)+'</strong><small>'+E(r.date.split("-").reverse().join(".")+" · "+r.period)+'</small></div><span class="community-outcome '+cls+'">'+E(r.outcome)+'</span></div><div class="community-report-main"><div><small>📍 '+E(r.region)+(r.place!==Q.hidden?" · "+E(r.place):" · Mera gizli")+'</small><h3>'+E(r.fish)+'</h3></div>'+(r.count===null?'':'<div class="community-quantity"><strong>'+r.count+'</strong><small>bildirilen adet</small></div>')+'</div><div class="community-tags">'+details.map(x=>'<span>'+E(x)+'</span>').join("")+'</div>'+(r.note?'<p class="community-report-note">'+E(r.note)+'</p>':"")+(r.photo?'<a class="community-photo" href="'+E(r.photo)+'" target="_blank" rel="noopener noreferrer"><img src="'+E(r.photo)+'" alt="Balıkçı tarafından paylaşılan av fotoğrafı" loading="lazy" referrerpolicy="no-referrer"></a>':"")+'<div class="community-report-foot"><small>Onaylı kullanıcı bildirimi · doğrulanmış av ölçümü değil</small>'+link(r.url,"Rapor / fotoğraf / yorum")+'</div></article>';
-  }).join("");
- };
- async function refresh(force=false){
-  if(tab!=="community"||$("communityFeed")!==root||communityLoading)return;
-  if(!force&&communityLast&&Date.now()-communityLast<300000){draw();return}
-  if(force&&communityLast&&Date.now()-communityLast<15000){draw();return}
-  communityLoading=true;communityError="";const controller=new AbortController();communityAbort=controller;draw();let timeout=setTimeout(()=>controller.abort(),12000);
-  try{let result=await Q.loadReports(controller.signal);if(communityAbort!==controller)return;communityRecords=result;communityLast=Date.now()}
-  catch(e){if(communityAbort!==controller)return;communityError=e.name==="AbortError"?"Rapor bağlantısı zaman aşımına uğradı.":e.message;communityRecords=[];communityLast=Date.now()}
-  finally{clearTimeout(timeout);if(communityAbort===controller){communityAbort=null;communityLoading=false;draw()}}
+ $("page").innerHTML='<div class="stack community-page">'+head+sections+form+'<div id="comFilterWrap">'+filters+'</div>'+feed+card("Topluluk kuralları","<p>Yalnız kendi deneyiminizi paylaşın. Yasaklı av, kişisel bilgi, reklam ve hakaret onaylanmaz. Raporlar kişisel beyandır, av garantisi değildir. Özel koordinatlar ve e-posta rapora otomatik eklenmez.</p>")+'</div>';
+ const root=$("communityFeed"),uid=A.user().uid,live=()=>tab==="community"&&A.member()&&A.user()?.uid===uid&&$("communityFeed")===root;
+ let lists={feed:[],mine:[],pending:[],admin:false},mode="feed",loading=false,ready=false,working=false,editing=null,photo="",photoBusy=false,photoRun=0;
+ const status=(s)=>{if(live())$("comStatus").textContent=s};
+ const err=s=>{if(live())$("communityFormError").textContent=s};
+ const val=id=>$(id).value;
+ function preview(){if(!live())return;$("comPhotoPreview").innerHTML=CC.validPhoto(photo)&&photo?'<img alt="Fotoğraf önizleme" style="max-width:200px;max-height:140px;border-radius:8px" src="'+E(photo)+'">':""}
+ function buttons(){
+  if(!live())return;
+  $("communityCreate").disabled=!ready||working;
+  $("communityRefresh").disabled=loading||working;
+  $("comSubmit").disabled=!ready||working||photoBusy;
+  $("communityClose").disabled=working;
  }
- $("communityCreate").onclick=()=>{$("communityFormCard").hidden=false;$("communityFormCard").scrollIntoView({block:"nearest"});$("comDate").focus({preventScroll:true})};
- $("communityClose").onclick=()=>{$("communityFormCard").hidden=true;$("communityCreate").focus()};
- $("communityRefresh").onclick=()=>refresh(true);
- $("comRange").onchange=()=>{communityFilter.days={"Son 7 gün":7,"Son 30 gün":30,"Son 90 gün":90,"Tümü":0}[$("comRange").value];draw()};
- for(const [id,key,all] of [["comRegion","region","Tüm bölgeler"],["comFish","fish","Tüm türler"],["comOutcome","outcome","Tüm sonuçlar"]])$(id).onchange=()=>{communityFilter[key]=$(id).value===all?"":$(id).value;draw()};
- $("comFormRegion").onchange=()=>{$("comPlace").innerHTML=opt([Q.hidden,...Q.places($("comFormRegion").value)],Q.hidden)};
- $("comFormOutcome").onchange=()=>{const outcome=$("comFormOutcome").value,el=$("comCount");el.disabled=["Boş av","Saha gözlemi"].includes(outcome);el.value=outcome==="Boş av"?"0":"";el.min=el.disabled?"0":"1"};
- const invalidateReport=e=>{if(e.target.closest("#communityPrepared"))return;$("communityPrepared").hidden=true;$("communityFormError").textContent="";$("communityIssueLink").removeAttribute("href");$("communityBlankLink").removeAttribute("href");$("communityDraftTitle").value="";$("communityDraftBody").value=""};
- $("communityForm").addEventListener("input",invalidateReport);$("communityForm").addEventListener("change",invalidateReport);
- for(const [button,field] of [["communityCopyTitle","communityDraftTitle"],["communityCopyBody","communityDraftBody"]])$(button).onclick=async()=>{const el=$(field);try{await navigator.clipboard.writeText(el.value);$("communityCopyStatus").textContent="Kopyalandı. GitHub’daki ilgili alana yapıştırın."}catch{el.focus();el.select();$("communityCopyStatus").textContent="Metin seçildi. Ctrl+C veya telefonda Kopyala ile kopyalayın."}};
- $("communityForm").onsubmit=e=>{
-  e.preventDefault();const val=id=>$(id).value, outcome=val("comFormOutcome");
-  const report={date:val("comDate"),period:val("comPeriod"),region:val("comFormRegion"),place:val("comPlace"),fish:val("comFormFish"),outcome,count:outcome==="Boş av"?0:outcome==="Saha gözlemi"||!val("comCount")?null:Number(val("comCount")),method:val("comMethod"),bait:val("comBait"),wind:val("comWind"),wave:val("comWave"),clarity:val("comClarity"),note:val("comNote")};
-  const err=$("communityFormError");err.textContent="";
-  if(!$("comAgree").checked){err.textContent="Herkese açık paylaşım koşulunu onaylayın.";return}
+ function draw(){
+  if(!live())return;
+  $("comModeAdmin").hidden=!lists.admin;
+  $("comFilterWrap").hidden=mode!=="feed";
+  $("comModeFeed").className="btn "+(mode==="feed"?"primary":"outline");
+  $("comModeMine").className="btn "+(mode==="mine"?"primary":"outline");
+  $("comModeAdmin").className="btn "+(mode==="admin"?"primary":"outline");
+  buttons();
+  if(!ready){root.innerHTML='<div class="community-empty">'+(loading?"Sunucudan raporlar alınıyor…":"Topluluk verileri doğrulanamadı. Yenile düğmesini kullanın.")+'</div>';return}
+  let records=mode==="feed"?Q.filterReports(lists.feed,filter):mode==="mine"?lists.mine:lists.pending;
+  const summary=Q.counts(records);
+  $("communityStats").innerHTML=[["Rapor",summary.total],["Balık bildirimi",summary.catches],["Boş av",summary.empty],["Gözlem",summary.observations]].map(([name,n])=>'<div class="community-stat"><small>'+E(name)+'</small><strong>'+n+'</strong></div>').join("");
+  $("communitySync").textContent="Sunucudan alındı";
+  if(!records.length){root.innerHTML='<div class="community-empty"><h3>'+ (mode==="mine"?"Henüz raporunuz yok":mode==="admin"?"Onay bekleyen rapor yok":"Filtreye uyan onaylı rapor yok")+'</h3><p>Örnek veya yapay kayıt gösterilmez.</p></div>';return}
+  root.innerHTML=records.map(r=>{
+   const details=[r.method,r.bait,"Rüzgâr: "+r.wind,"Dalga: "+r.wave,"Su: "+r.clarity].filter(Boolean);
+   const state={pending:"Onay bekliyor",approved:"Yayında",rejected:"Reddedildi"}[r.status]||"Bilinmiyor";
+   const controls=mode==="mine"?'<div class="actions"><button class="btn outline" data-action="edit" data-id="'+E(r.id)+'">Düzenle</button><button class="btn outline" data-action="delete" data-id="'+E(r.id)+'">Sil</button></div>':mode==="admin"?'<div class="actions"><button class="btn primary" data-action="approve" data-id="'+E(r.id)+'">Onayla</button><button class="btn outline" data-action="reject" data-id="'+E(r.id)+'">Reddet</button></div>':lists.admin?'<div class="actions"><button class="btn outline" data-action="reject" data-id="'+E(r.id)+'">Yayından kaldır</button></div>':"";
+   return '<article class="community-report"><div class="community-report-head"><div class="community-avatar">'+E(String(r.author).slice(0,2).toUpperCase())+'</div><div><strong>'+E(r.author)+'</strong><small>'+E(r.date+" · "+r.period)+'</small></div><span class="community-outcome">'+E(mode==="feed"?r.outcome:state)+'</span></div><div class="community-report-main"><div><small>📍 '+E(r.region+" · "+r.place)+'</small><h3>'+E(r.fish)+'</h3><small>'+E(r.outcome)+'</small></div>'+(r.count===null?'':'<div class="community-quantity"><strong>'+E(r.count)+'</strong><small>bildirilen adet</small></div>')+'</div><div class="community-tags">'+details.map(x=>'<span>'+E(x)+'</span>').join("")+'</div>'+(r.note?'<p class="community-report-note">'+E(r.note)+'</p>':"")+(r.photo&&CC.validPhoto(r.photo)?'<div class="community-photo"><img src="'+E(r.photo)+'" alt="Av fotoğrafı" loading="lazy"></div>':"")+(mode==="mine"&&r.moderationNote?'<p>'+E("Yönetici notu: "+r.moderationNote)+'</p>':"")+controls+'</article>';
+  }).join("");
+ }
+ async function refresh(){
+  if(!live()||loading||working)return;
+  loading=true;ready=false;draw();status("Sunucu kontrol ediliyor…");
+  try{const result=await CC.load();if(!live())return;lists=result;ready=true;if(mode==="admin"&&!lists.admin)mode="feed";status("Raporlar güncel.")}
+  catch(e){if(live()){lists={feed:[],mine:[],pending:[],admin:false};status(CC.error(e))}}
+  finally{loading=false;draw()}
+ }
+ function changeMode(m){mode=m;draw()}
+ $("comModeFeed").onclick=()=>changeMode("feed");$("comModeMine").onclick=()=>changeMode("mine");$("comModeAdmin").onclick=()=>changeMode("admin");
+ $("communityRefresh").onclick=refresh;
+ $("comRange").onchange=()=>{filter.days={"Son 7 gün":7,"Son 30 gün":30,"Son 90 gün":90,"Tümü":0}[val("comRange")];draw()};
+ for(const [id,key,all] of [["comRegion","region","Tüm bölgeler"],["comFish","fish","Tüm türler"],["comOutcome","outcome","Tüm sonuçlar"]])$(id).onchange=()=>{filter[key]=val(id)===all?"":val(id);draw()};
+ $("comFormRegion").onchange=()=>{$("comPlace").innerHTML=opt([Q.hidden,...Q.places(val("comFormRegion"))],Q.hidden)};
+ function countMode(){const out=val("comFormOutcome"),el=$("comCount");el.disabled=["Boş av","Saha gözlemi"].includes(out);el.min=el.disabled?"0":"1";el.value=out==="Boş av"?"0":""}
+ $("comFormOutcome").onchange=countMode;
+ function openForm(r=null){
+  if(!ready||working)return;editing=r?.id||null;++photoRun;photoBusy=false;photo=r?.photo||"";
+  $("communityForm").reset();$("comFormTitle").textContent=r?"Av raporunu düzenle":"Yeni av raporu";
+  const fields={comAuthor:r?.author||A.user().name,comDate:r?.date||Q.today(),comPeriod:r?.period||"Belirtilmedi",comFormRegion:r?.region||group,comFormFish:r?.fish||fish,comFormOutcome:r?.outcome||"Boş av",comMethod:r?.method||"LRF",comBait:r?.bait||"",comWind:r?.wind||"Belirtilmedi",comWave:r?.wave||"Belirtilmedi",comClarity:r?.clarity||"Belirtilmedi",comNote:r?.note||""};
+  for(const [id,value] of Object.entries(fields))$(id).value=value;
+  $("comFormRegion").onchange();$("comPlace").value=r?.place||Q.hidden;countMode();if(r&&r.count!==null)$("comCount").value=r.count;
+  $("communityFormCard").hidden=false;err(r?"Düzenlenen rapor yeniden onaya gönderilecek.":"");preview();buttons();$("communityFormCard").scrollIntoView({block:"nearest"});
+ }
+ $("communityCreate").onclick=()=>openForm();
+ $("communityClose").onclick=()=>{if(working)return;++photoRun;photoBusy=false;photo="";$("communityFormCard").hidden=true;buttons()};
+ $("comPhoto").onchange=async()=>{const n=++photoRun;photoBusy=true;buttons();err("Fotoğraf hazırlanıyor…");try{const p=await CC.compressPhoto($("comPhoto").files[0]);if(live()&&n===photoRun){photo=p;preview();err("")}}catch(e){if(live()&&n===photoRun){$("comPhoto").value="";err(e.message)}}finally{if(live()&&n===photoRun){photoBusy=false;buttons()}}};
+ $("comPhotoRemove").onclick=()=>{++photoRun;photoBusy=false;photo="";$("comPhoto").value="";preview();buttons();err("")};
+ $("communityForm").onsubmit=async e=>{
+  e.preventDefault();if(!ready||working||photoBusy||!live())return;
+  const outcome=val("comFormOutcome"),report={date:val("comDate"),period:val("comPeriod"),region:val("comFormRegion"),place:val("comPlace"),fish:val("comFormFish"),outcome,count:outcome==="Boş av"?0:outcome==="Saha gözlemi"||!val("comCount")?null:Number(val("comCount")),method:val("comMethod"),bait:val("comBait"),wind:val("comWind"),wave:val("comWave"),clarity:val("comClarity"),note:val("comNote")};
+  if(!$("comAgree").checked){err("Paylaşım koşulunu onaylayın.");return}
   const pt=report.place===Q.hidden?null:D.locations[report.place];
-  if((pt&&R.areaCheck({lat:pt[0],lon:pt[1]}).level==="high"&&["Balık alıkonuldu","Yakala-bırak"].includes(outcome))||(report.fish!=="Belirtilmedi"&&R.speciesCheck(report.fish,report.date).level==="high"&&["Balık alıkonuldu","Yakala-bırak"].includes(outcome))){err.textContent="Seçili tür/tarih veya referans noktası yasak uyarısı veriyor. Av raporu olarak paylaşmayın; gerekiyorsa güvenli bir saha gözlemi oluşturun.";return}
-  try{const draft=Q.issueDraft(report);$("communityIssueLink").href=draft.url;$("communityBlankLink").href=draft.blankURL;$("communityDraftTitle").value=draft.title;$("communityDraftBody").value=draft.body;$("communityCopyStatus").textContent="";$("communityPrepared").hidden=false;err.textContent="Taslak hazır. Henüz GitHub’a gönderilmedi."; $("communityPrepared").scrollIntoView({block:"nearest"})}catch(ex){err.textContent=ex.message}
+  if((pt&&R.areaCheck({lat:pt[0],lon:pt[1]}).level==="high"&&["Balık alıkonuldu","Yakala-bırak"].includes(outcome))||(report.fish!=="Belirtilmedi"&&R.speciesCheck(report.fish,report.date).level==="high"&&["Balık alıkonuldu","Yakala-bırak"].includes(outcome))){err("Tür/tarih veya nokta yasak uyarısı veriyor. Saha gözlemi oluşturabilirsiniz.");return}
+  working=true;buttons();err("Sunucu onayı bekleniyor…");let success=false;
+  try{await CC.save(report,val("comAuthor"),photo,editing);if(live()){success=true;$("communityFormCard").hidden=true;mode="mine";status("Rapor kaydedildi ve yönetici onayına gönderildi.");photo="";editing=null}}
+  catch(ex){err(CC.error(ex))}
+  finally{working=false;buttons();if(success&&live()){await refresh();if(ready)status("Rapor kaydedildi ve yönetici onayına gönderildi.")}}
  };
- draw();refresh();communityTimer=setInterval(()=>refresh(),300000);
+ root.onclick=async e=>{
+  const b=e.target.closest("button[data-action]");if(!b||working||!ready||!live())return;
+  const r=[...lists.mine,...lists.pending,...lists.feed].find(x=>x.id===b.dataset.id);if(!r)return;
+  const action=b.dataset.action;if(action==="edit"){openForm(r);return}
+  let note="";if(action==="delete"&&!confirm("Rapor kalıcı olarak silinsin mi?"))return;
+  if(action==="approve"&&!confirm("Raporun kurallara uygun olduğunu ve yayınlanmasını onaylıyor musunuz?"))return;
+  if(action==="reject"){const reason=prompt("Reddetme / yayından kaldırma gerekçesi (en fazla 200 karakter)","");if(reason===null)return;note=reason}
+  working=true;buttons();status("İşlem sunucuya gönderiliyor…");let success=false;
+  try{if(action==="delete")await CC.remove(r.id);else await CC.moderate(r.id,action==="approve"?"approved":"rejected",note,r.updatedAt);success=true}
+  catch(ex){status(CC.error(ex))}
+  finally{working=false;buttons();if(success&&live()){await refresh();if(ready)status("İşlem tamamlandı.")}}
+ };
+ draw();refresh();
 }
 
  // V5.1 account/guest access. No password is written to browser storage by application code.
@@ -650,7 +693,7 @@ function accountChange(s){
 }
 function accountPage(){
  const state=accountStatus.state,u=A.user(),isMember=A.member(),isVerify=state==="verify",unconfigured=state==="unconfigured",starting=state==="starting"||state==="loading";
- const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.5.1</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
+ const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.6</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
  const benefits='<section class="card account-benefits"><h2>Üyelik avantajları</h2><div class="account-benefit"><span>♡</span><div><strong>Favori meralar ve özel koordinatlar</strong><small>Adlandırın, listeleyin ve yeniden açın.</small></div></div><div class="account-benefit"><span>▣</span><div><strong>Av malzemelerim</strong><small>Kamış, makine, jig ve takım envanteri.</small></div></div><div class="account-benefit"><span>▤</span><div><strong>Av günlüğü ve saha notları</strong><small>Kayıtlarınız yalnız hesabınızda görünür.</small></div></div><div class="account-benefit"><span>⚓</span><div><strong>Akıllı analizler ve diğer modüller</strong><small>Üyelere özel kişiselleştirilmiş planlama.</small></div></div><p class="muted">Misafirler kayıt yapmadan hava, deniz, yasak bölge bilgilerini ve Av TV’yi görebilir.</p></section>';
  const googleButton='<button type="button" id="accountGoogle" class="account-google" '+(unconfigured||accountWorking?"disabled":"")+'><span class="account-google-letter" aria-hidden="true">G</span><span>Google ile devam et</span></button>';
  let inner="";
@@ -680,7 +723,7 @@ function accountPage(){
  bind("accountLogout",()=>run(async()=>{await A.logout();resetPrivate();accessMode="choose";accountNotice="Oturum kapatıldı.";go("account")}));
  bind("accountVerify",()=>run(()=>A.verifyEmail()));bind("accountResend",()=>run(async()=>{await A.resend();notify("Firebase tekrar gönderim isteğini kabul etti. Gelen kutusu ve Spam klasörünü kontrol edin.")}));
  bind("accountExport",()=>run(async()=>{const payload=await A.exportData();const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const dl=document.createElement("a");dl.href=url;dl.download="MeraPusula-kisisel-kayitlar.json";dl.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Kayıtlarınız JSON dosyasına aktarıldı.")}));
- bind("accountDelete",()=>{if(!$("deleteAgree")?.checked){notify("Silme onay kutusunu işaretleyin.");return}if(!confirm("Hesabınız ve özel bulut kayıtlarınız kalıcı olarak silinecek. Devam edilsin mi?"))return;const password=$("deletePass")?.value||"";if($("deletePass"))$("deletePass").value="";run(async()=>{await A.deleteOwnAccount(password);resetPrivate();accessMode="choose";accountNotice="Hesap ve özel bulut kayıtları silindi.";go("account")})});
+ bind("accountDelete",()=>{if(!$("deleteAgree")?.checked){notify("Silme onay kutusunu işaretleyin.");return}if(!confirm("Hesabınız ve özel bulut kayıtlarınız kalıcı olarak silinecek. Devam edilsin mi?"))return;const password=$("deletePass")?.value||"";if($("deletePass"))$("deletePass").value="";run(async()=>{await A.deleteOwnAccount(password);resetPrivate();accessMode="choose";accountNotice="Hesap, topluluk raporları ve özel bulut kayıtları silindi.";go("account")})});
  bind("accountFav",()=>go("favorites"));bind("accountGear",()=>go("gear"));bind("accountReload",()=>run(()=>A.reloadData()));
  bind("accountImport",()=>run(async()=>{if(!$("legacyAgree").checked){notify("Önce kayıtların size ait olduğunu onaylayın.");return}const old=A.legacy();let moved=0,skipped=0;for(const k of A.keys){if(!old[k].length)continue;if(A.read(k).length){skipped++;continue}if(await A.write(k,old[k]))moved+=old[k].length}notify(moved+" kayıt aktarıldı; "+skipped+" dolu liste atlandı.");accountPage()}));
 }
