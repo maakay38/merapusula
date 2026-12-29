@@ -674,14 +674,32 @@ export default {
     ]
   },
   "species": [
+    "Kraça",
     "İstavrit",
+    "Defne yaprağı",
+    "Çinekop",
+    "Kaba çinekop",
     "Lüfer",
+    "Sarıkanat",
+    "Kaba lüfer",
+    "Kofana",
+    "Sırtıkara",
+    "İspendek",
     "Levrek",
+    "Palamut vanozu",
+    "Çingene palamudu",
+    "Kestane palamudu",
     "Palamut",
+    "Zindandelen",
+    "Torik",
+    "Sivri",
+    "Altıparmak",
+    "Peçuta",
     "Mezgit",
     "İzmarit",
     "Kefal",
     "Zargana",
+    "Lidaki",
     "Çipura",
     "Karagöz",
     "Sargoz",
@@ -1215,6 +1233,204 @@ export default {
       "action": "Zehirli diken nedeniyle bu uygulamada hedef av önerisi verilmez.",
       "fallback": "Güvenli ve mevzuata uygun başka bir tür seçin.",
       "source": "Genel kıyı avı başlangıç önerisi; yerel deneyimle doğrulayın."
+    },
+    "Defne yaprağı": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Defne yaprağı küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER"
+    },
+    "Çinekop": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER"
+    },
+    "Kaba çinekop": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Kaba çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER"
+    },
+    "Sarıkanat": {
+      "rig": "Hafif-orta spin • 7–28 g atarlı kamış; makine ve lider balığa uygun olmalı. 18 cm altındaki bireyleri alıkoymayın.",
+      "light": "7–12 g kaşık veya kompakt metal jig.",
+      "medium": "10–18 g metal jig / kaşık.",
+      "strong": "15–25 g kompakt jig; yalnızca uygun koşullarda ve kamış atarı dahilinde.",
+      "bait": "Gümüş yem balığı formunda metal jig, kaşık veya maket; yavru sürülerini hedeflemeyin.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Orta-hızlı sarım ve kısa tempo değişimi; yüzeye kaçan küçük balık davranışını taklit et.",
+      "fallback": "Sürü uzaktaysa daha kompakt sahteleri dene. Diş hasarı için lideri her vuruştan sonra kontrol et. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://arkhelaisfishing.com/blogs/news/lrf-mi-spin-mi | https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Kaba lüfer": {
+      "rig": "Spin • 10–35 g veya 15–40 g atarlı kamış, 2500–4000 makine, örgü misina ve dişe dayanıklı uygun kısa lider. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "10–18 g kaşık veya 8–12 cm maket balık.",
+      "medium": "15–25 g metal jig/kaşık; kamış atar aralığını kontrol et.",
+      "strong": "20–30 g kompakt casting jig; yalnızca şartlar ve kamış uygunsa.",
+      "bait": "Gümüş renkli hamsi/istavrit formu, kaşık veya minnow; uygun doğal yem yalnız izin verilen takımda.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Orta-hızlı sarım ve kısa tempo değişimi; yüzeye kaçan küçük balık davranışını taklit et.",
+      "fallback": "Sürü uzaktaysa daha kompakt sahteleri dene. Diş hasarı için lideri her vuruştan sonra kontrol et. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://arkhelaisfishing.com/blogs/news/lrf-mi-spin-mi | https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Kofana": {
+      "rig": "Spin • 10–35 g veya 15–40 g atarlı kamış, 2500–4000 makine, örgü misina ve dişe dayanıklı uygun kısa lider. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "10–18 g kaşık veya 8–12 cm maket balık.",
+      "medium": "15–25 g metal jig/kaşık; kamış atar aralığını kontrol et.",
+      "strong": "20–30 g kompakt casting jig; yalnızca şartlar ve kamış uygunsa.",
+      "bait": "Gümüş renkli hamsi/istavrit formu, kaşık veya minnow; uygun doğal yem yalnız izin verilen takımda.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Orta-hızlı sarım ve kısa tempo değişimi; yüzeye kaçan küçük balık davranışını taklit et.",
+      "fallback": "Sürü uzaktaysa daha kompakt sahteleri dene. Diş hasarı için lideri her vuruştan sonra kontrol et. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://arkhelaisfishing.com/blogs/news/lrf-mi-spin-mi | https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Sırtıkara": {
+      "rig": "Spin • 10–35 g veya 15–40 g atarlı kamış, 2500–4000 makine, örgü misina ve dişe dayanıklı uygun kısa lider. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "10–18 g kaşık veya 8–12 cm maket balık.",
+      "medium": "15–25 g metal jig/kaşık; kamış atar aralığını kontrol et.",
+      "strong": "20–30 g kompakt casting jig; yalnızca şartlar ve kamış uygunsa.",
+      "bait": "Gümüş renkli hamsi/istavrit formu, kaşık veya minnow; uygun doğal yem yalnız izin verilen takımda.",
+      "layer": "Yüzey ve orta su; yem balığı kaçışı görülürse üst katmanda başla, sonra orta suyu tara.",
+      "action": "Orta-hızlı sarım ve kısa tempo değişimi; yüzeye kaçan küçük balık davranışını taklit et.",
+      "fallback": "Sürü uzaktaysa daha kompakt sahteleri dene. Diş hasarı için lideri her vuruştan sonra kontrol et. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://arkhelaisfishing.com/blogs/news/lrf-mi-spin-mi | https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Palamut vanozu": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Palamut vanozu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf"
+    },
+    "Çingene palamudu": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Çingene palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf"
+    },
+    "Kestane palamudu": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Kestane palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf"
+    },
+    "Zindandelen": {
+      "rig": "Spin / shore jig • 15–40 g atarlı kamış, 3000–4000 makine, uygun örgü ve aşınmaya dayanıklı lider. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "14–22 g metal casting jig veya kaşık.",
+      "medium": "20–30 g metal jig; uzağa atış için kompakt model.",
+      "strong": "25–40 g casting jig; toplam ağırlık kamış atarını aşmamalı.",
+      "bait": "Hamsi veya gümüş balığı görünümünde metal jig, gümüş kaşık.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Orta-hızlı düz sarım, kısa hızlanmalar; farklı batış süreleriyle orta suyu dene.",
+      "fallback": "Sürü belirtisi yoksa derinlik ve atış mesafesini değiştir; hava tek başına palamut varlığı göstermez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Torik": {
+      "rig": "Spin / shore jig • 15–40 g atarlı kamış, 3000–4000 makine, uygun örgü ve aşınmaya dayanıklı lider. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "14–22 g metal casting jig veya kaşık.",
+      "medium": "20–30 g metal jig; uzağa atış için kompakt model.",
+      "strong": "25–40 g casting jig; toplam ağırlık kamış atarını aşmamalı.",
+      "bait": "Hamsi veya gümüş balığı görünümünde metal jig, gümüş kaşık.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Orta-hızlı düz sarım, kısa hızlanmalar; farklı batış süreleriyle orta suyu dene.",
+      "fallback": "Sürü belirtisi yoksa derinlik ve atış mesafesini değiştir; hava tek başına palamut varlığı göstermez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Sivri": {
+      "rig": "Spin / shore jig • 15–40 g atarlı kamış, 3000–4000 makine, uygun örgü ve aşınmaya dayanıklı lider. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "14–22 g metal casting jig veya kaşık.",
+      "medium": "20–30 g metal jig; uzağa atış için kompakt model.",
+      "strong": "25–40 g casting jig; toplam ağırlık kamış atarını aşmamalı.",
+      "bait": "Hamsi veya gümüş balığı görünümünde metal jig, gümüş kaşık.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Orta-hızlı düz sarım, kısa hızlanmalar; farklı batış süreleriyle orta suyu dene.",
+      "fallback": "Sürü belirtisi yoksa derinlik ve atış mesafesini değiştir; hava tek başına palamut varlığı göstermez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Altıparmak": {
+      "rig": "Spin / shore jig • 15–40 g atarlı kamış, 3000–4000 makine, uygun örgü ve aşınmaya dayanıklı lider. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "14–22 g metal casting jig veya kaşık.",
+      "medium": "20–30 g metal jig; uzağa atış için kompakt model.",
+      "strong": "25–40 g casting jig; toplam ağırlık kamış atarını aşmamalı.",
+      "bait": "Hamsi veya gümüş balığı görünümünde metal jig, gümüş kaşık.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Orta-hızlı düz sarım, kısa hızlanmalar; farklı batış süreleriyle orta suyu dene.",
+      "fallback": "Sürü belirtisi yoksa derinlik ve atış mesafesini değiştir; hava tek başına palamut varlığı göstermez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Peçuta": {
+      "rig": "Spin / shore jig • 15–40 g atarlı kamış, 3000–4000 makine, uygun örgü ve aşınmaya dayanıklı lider. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "light": "14–22 g metal casting jig veya kaşık.",
+      "medium": "20–30 g metal jig; uzağa atış için kompakt model.",
+      "strong": "25–40 g casting jig; toplam ağırlık kamış atarını aşmamalı.",
+      "bait": "Hamsi veya gümüş balığı görünümünde metal jig, gümüş kaşık.",
+      "layer": "Yüzey–orta su; sürü hareketi gözleniyorsa ilk olarak üst katmanı tara.",
+      "action": "Orta-hızlı düz sarım, kısa hızlanmalar; farklı batış süreleriyle orta suyu dene.",
+      "fallback": "Sürü belirtisi yoksa derinlik ve atış mesafesini değiştir; hava tek başına palamut varlığı göstermez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez.",
+      "source": "https://www.adaav.com.tr/jig-yemler-15"
+    },
+    "Kraça": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Önce orta su; sürü yüzeydeyse üst katmanı dene. Vuruş yoksa kontrollü olarak daha derine in.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Kraça küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. İstavrit için asgari boy 12 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/tr/10984/ISTAVRIT"
+    },
+    "İspendek": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Sığ kıyı ve orta su; yem balığına göre üst katman, dip yapısı müsaitse dibe yakın sunum.",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "İspendek küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Levrek için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/upload/Node/14394/files/Balik_ve_Balikcilik_Dergisi_Cilt_22_Sayi_4_EBK_Yil_1974_.pdf"
+    },
+    "Lidaki": {
+      "rig": "Koruma amaçlı hedef takım önerilmez.",
+      "light": "Öneri verilmez.",
+      "medium": "Öneri verilmez.",
+      "strong": "Öneri verilmez.",
+      "bait": "Yavru veya boyu belirsiz bireyleri hedeflemeyin.",
+      "layer": "Dip",
+      "action": "Tesadüfen yakalanırsa ölçün, sınır altındakini zarar vermeden suya bırakın.",
+      "fallback": "Lidaki küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Çipura için asgari boy 20 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "source": "https://www.esk.gov.tr/tr/10973/CIPURA"
     }
   },
   "catalog": {
@@ -1236,7 +1452,7 @@ export default {
       "latin": "Pomatomus saltatrix",
       "group": "Gezici avcı • Spin",
       "layer": "Yüzey / orta su",
-      "identify": "Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "identify": "Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır. Defne yaprağı, kaba çinekop, kaba lüfer, kofana ve sırtıkara da boy adlarıdır.",
       "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
       "diet": "Küçük sürü balıkları ve kalamar.",
       "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
@@ -1264,7 +1480,7 @@ export default {
       "latin": "Sarda sarda",
       "group": "Göçmen sürü balığı • Spin / shore jig",
       "layer": "Yüzey / orta su",
-      "identify": "İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "identify": "İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk. Vanoz, çingene palamudu, kestane palamudu, zindandelen, torik, sivri, altıparmak ve peçuta aynı türün geleneksel boy adlarıdır.",
       "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
       "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
       "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
@@ -1847,12 +2063,264 @@ export default {
       "limit": "kg esaslı (genel toplam kuralı)",
       "closed": "Çizelge 7'de ayrı dönem belirtilmemiş; yerel ve tür yasaklarını doğrula.",
       "source": "https://www.tbk.org.tr/marmara-denizinden-goruntuler/"
+    },
+    "Defne yaprağı": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Defne yaprağı, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Defne yaprağı küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Çinekop": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Çinekop, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Kaba çinekop": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Kaba çinekop, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Kaba çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Sarıkanat": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Sarıkanat, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Kaba lüfer": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Kaba lüfer, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Kofana": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Kofana, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Sırtıkara": {
+      "latin": "Pomatomus saltatrix",
+      "group": "Lüfer · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Sırtıkara, Lüfer için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Mavi-yeşil sırt, gümüş yanlar, güçlü çene ve keskin dişler. Çinekop ve sarıkanat gibi adlar aynı türün boy gruplarıdır.",
+      "habitat": "Kıyısal ve açık sularda hareket eden sürüler; yem balığı hareketi önemlidir.",
+      "diet": "Küçük sürü balıkları ve kalamar.",
+      "season": "Marmara/Boğaz sonbahar göçü bilinir; kesin av tarihi veya konum garantisi değildir.",
+      "size": "18 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10980/LUFER",
+      "tip": "Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel lüfer av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Palamut vanozu": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Palamut vanozu, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut vanozu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Çingene palamudu": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Çingene palamudu, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Çingene palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Kestane palamudu": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Kestane palamudu, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Kestane palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Zindandelen": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Zindandelen, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Torik": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Torik, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Sivri": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Sivri, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Altıparmak": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Altıparmak, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Peçuta": {
+      "latin": "Sarda sarda",
+      "group": "Palamut · boy grubu (ayrı tür değil)",
+      "layer": "Yüzey / orta su",
+      "identify": "Peçuta, Palamut için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. İğ biçimli gövde, sırtın üst bölümünde eğik koyu çizgiler ve çatallı kuyruk.",
+      "habitat": "Yüzeye yakın dolaşabilen, hızlı yüzen sürü balığı; Marmara'daki varlığı göç ve yem balığına bağlıdır.",
+      "diet": "Küçük pelajik balıklar, kalamar ve kabuklular.",
+      "season": "Sonbahar göç dönemleri takip edilebilir. Yasal özel kapanışa mutlaka uy.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "1 Nisan – 14 Ağustos (iki tarih dahil) av yasağı.",
+      "source": "https://web.deu.edu.tr/halil.oruc/denizbalik.pdf",
+      "tip": "Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın. Uygun boydaki bireyler için genel palamut av tekniği başlangıç noktasıdır; kıyıdan karşılaşma olasılığı ölçülmez."
+    },
+    "Kraça": {
+      "latin": "Trachurus trachurus / T. mediterraneus",
+      "group": "İstavrit · boy grubu (ayrı tür değil)",
+      "layer": "Orta su / dip / yüzey",
+      "identify": "Kraça, İstavrit için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Gümüş renkli, ince uzun gövde; kuyruk tarafındaki yan çizgide sert pullar. Karagöz istavrit ve diğer istavrit türlerini karıştırmamaya dikkat.",
+      "habitat": "Marmara ve Karadeniz'de göç eden sürüler; su katmanı gün içinde ve sürü hareketine göre değişebilir.",
+      "diet": "Küçük balıklar ve kabuklular.",
+      "season": "Mevsimsel sürü hareketlerine bağlı; sonbaharda Marmara'daki göçler izlenebilir, yerel gözlem gerekir.",
+      "size": "12 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/tr/10984/ISTAVRIT",
+      "tip": "Kraça küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. İstavrit için asgari boy 12 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "İspendek": {
+      "latin": "Dicentrarchus labrax",
+      "group": "Levrek · boy grubu (ayrı tür değil)",
+      "layer": "Sığ / orta su",
+      "identify": "İspendek, Levrek için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Gümüş uzun gövde, iki sırt yüzgeci ve dikenli ön sırt yüzgeci. Benzer levrek türleriyle karıştırılabilir.",
+      "habitat": "Deniz ve acı su; kıyı, lagün ve nehir ağzı çevrelerine uyum sağlayabilir.",
+      "diet": "Küçük balık, kurt ve kabuklular.",
+      "season": "Kıyı koşulları, yem balığı ve su sıcaklığı önemlidir; sabit verimli ay varsayılmaz.",
+      "size": "25 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de özel zaman aralığı yok.",
+      "source": "https://www.esk.gov.tr/upload/Node/14394/files/Balik_ve_Balikcilik_Dergisi_Cilt_22_Sayi_4_EBK_Yil_1974_.pdf",
+      "tip": "İspendek küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Levrek için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+    },
+    "Lidaki": {
+      "latin": "Sparus aurata",
+      "group": "Çipura · boy grubu (ayrı tür değil)",
+      "identify": "Lidaki, Çipura için kullanılan geleneksel boy adıdır; kesin ölçü veya yasal sınıf değildir. Gözler arasında altın renkli bant",
+      "habitat": "Kumluk, taşlık sınırı ve kırmalık",
+      "diet": "Oltada denenebilecek yemler: Karides, boru kurdu, midye",
+      "season": "Bölgesel varlık, göç, su sıcaklığı ve mevsime göre değişir; görülme garantisi yok.",
+      "layer": "Dip",
+      "tip": "Lidaki küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Çipura için asgari boy 20 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+      "size": "20 cm",
+      "limit": "kg esaslı (genel toplam kuralı)",
+      "closed": "Çizelge 7'de ayrı dönem belirtilmemiş; yerel ve tür yasaklarını doğrula.",
+      "source": "https://www.esk.gov.tr/tr/10973/CIPURA"
     }
   },
   "law": "https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatNo=40946&MevzuatTertip=5&MevzuatTur=9",
   "lawUpdate": "https://www.tarimorman.gov.tr/HHGM/Haber/267/",
   "lawChecked": "27.12.2026",
-  "lawGeneral": "6/2 amatör avcılık tebliği (2024/21), 2026/26 değişikliği dahil; Madde 15 ve Çizelge 7. Kg sınırlamasına tabi türler için genel toplam sınır 5 kg'dır; tek büyük balık ve karma av istisnaları Madde 15'te açıklanır. Bu her tür için ayrı 5 kg anlamına gelmez. Yerel alan, zaman, takım ve diğer yasakları resmi metinden doğrulayın. Boy ölçümünde ilgili türün ölçüm yöntemini esas alın; türü ayırt edemiyorsanız alıkoymayın. Uygulama mevzuatın canlı takibini yapmaz. Harita noktaları yaklaşık kıyı referansıdır; yasaklı liman, yüzme alanı, askeri alan vb. yerlerde av önerisi değildir. Yeni tür puanları genel teknik profilleri esas alır; yerel stok veya balık görülme olasılığı ölçümü değildir.",
+  "lawGeneral": "6/2 amatör avcılık tebliği (2024/21), 2026/26 değişikliği dahil; Madde 15 ve Çizelge 7. Kg sınırlamasına tabi türler için genel toplam sınır 5 kg'dır; tek büyük balık ve karma av istisnaları Madde 15'te açıklanır. Bu her tür için ayrı 5 kg anlamına gelmez. Yerel alan, zaman, takım ve diğer yasakları resmi metinden doğrulayın. Boy ölçümünde ilgili türün ölçüm yöntemini esas alın; türü ayırt edemiyorsanız alıkoymayın. Uygulama mevzuatın canlı takibini yapmaz. Harita noktaları yaklaşık kıyı referansıdır; yasaklı liman, yüzme alanı, askeri alan vb. yerlerde av önerisi değildir. Yeni tür puanları genel teknik profilleri esas alır; yerel stok veya balık görülme olasılığı ölçümü değildir. Boy grupları ayrı tür veya ayrı miktar kotası değildir; asıl türün tüm kısıtları geçerlidir. Küçük/karışabilen boy adlarında uygulama ihtiyat gereği hedef önerisi vermez.",
   "codes": {
     "0": "Açık",
     "1": "Genellikle açık",
@@ -2327,6 +2795,186 @@ export default {
     ],
     "Trakonya": [
       "Öneri yok",
+      [
+        15,
+        20,
+        45,
+        15,
+        5
+      ]
+    ],
+    "Defne yaprağı": [
+      "Koruma / tanıma",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Çinekop": [
+      "Koruma / tanıma",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Kaba çinekop": [
+      "Koruma / tanıma",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Sarıkanat": [
+      "Spin",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Kaba lüfer": [
+      "Spin",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Kofana": [
+      "Spin",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Sırtıkara": [
+      "Spin",
+      [
+        25,
+        25,
+        30,
+        15,
+        5
+      ]
+    ],
+    "Palamut vanozu": [
+      "Koruma / tanıma",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Çingene palamudu": [
+      "Koruma / tanıma",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Kestane palamudu": [
+      "Koruma / tanıma",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Zindandelen": [
+      "Spin / shore jig",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Torik": [
+      "Spin / shore jig",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Sivri": [
+      "Spin / shore jig",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Altıparmak": [
+      "Spin / shore jig",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Peçuta": [
+      "Spin / shore jig",
+      [
+        20,
+        25,
+        35,
+        15,
+        5
+      ]
+    ],
+    "Kraça": [
+      "Koruma / tanıma",
+      [
+        35,
+        25,
+        25,
+        10,
+        5
+      ]
+    ],
+    "İspendek": [
+      "Koruma / tanıma",
+      [
+        30,
+        25,
+        30,
+        10,
+        5
+      ]
+    ],
+    "Lidaki": [
+      "Koruma / tanıma",
       [
         15,
         20,
@@ -3534,7 +4182,230 @@ export default {
         ]
       ]
     },
-    "Trakonya": {}
+    "Trakonya": {},
+    "Defne yaprağı": {},
+    "Çinekop": {},
+    "Kaba çinekop": {},
+    "Sarıkanat": {
+      "Spin": [
+        [
+          7,
+          12
+        ],
+        [
+          10,
+          18
+        ],
+        [
+          15,
+          25
+        ]
+      ]
+    },
+    "Kaba lüfer": {
+      "Spin": [
+        [
+          10,
+          18
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          20,
+          30
+        ]
+      ]
+    },
+    "Kofana": {
+      "Spin": [
+        [
+          10,
+          18
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          20,
+          30
+        ]
+      ]
+    },
+    "Sırtıkara": {
+      "Spin": [
+        [
+          10,
+          18
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          20,
+          30
+        ]
+      ]
+    },
+    "Palamut vanozu": {},
+    "Çingene palamudu": {},
+    "Kestane palamudu": {},
+    "Zindandelen": {
+      "Spin": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ],
+      "Shore jig": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ]
+    },
+    "Torik": {
+      "Spin": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ],
+      "Shore jig": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ]
+    },
+    "Sivri": {
+      "Spin": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ],
+      "Shore jig": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ]
+    },
+    "Altıparmak": {
+      "Spin": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ],
+      "Shore jig": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ]
+    },
+    "Peçuta": {
+      "Spin": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ],
+      "Shore jig": [
+        [
+          14,
+          22
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          25,
+          40
+        ]
+      ]
+    },
+    "Kraça": {},
+    "İspendek": {},
+    "Lidaki": {}
   },
   "categories": [
     "Kamış",
@@ -3815,12 +4686,89 @@ export default {
         "01-01",
         "08-14"
       ]
+    ],
+    "Palamut vanozu": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Çingene palamudu": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Kestane palamudu": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Zindandelen": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Torik": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Sivri": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Altıparmak": [
+      [
+        "04-01",
+        "08-14"
+      ]
+    ],
+    "Peçuta": [
+      [
+        "04-01",
+        "08-14"
+      ]
     ]
   },
   "noTarget": {
     "Trakonya": "Zehirli diken nedeniyle bu uygulamada hedef av önerisi verilmez.",
     "İskorpit": "Zehirli diken riski nedeniyle bu uygulamada hedef av önerisi verilmez.",
     "Lipsoz": "Zehirli diken riski nedeniyle bu uygulamada hedef av önerisi verilmez.",
-    "Mığrı": "Isırık riski nedeniyle bu uygulamada hedef av önerisi verilmez."
+    "Mığrı": "Isırık riski nedeniyle bu uygulamada hedef av önerisi verilmez.",
+    "Defne yaprağı": "Defne yaprağı küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Çinekop": "Çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Kaba çinekop": "Kaba çinekop küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Lüfer için asgari boy 18 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Palamut vanozu": "Palamut vanozu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Çingene palamudu": "Çingene palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Kestane palamudu": "Kestane palamudu küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Palamut için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Kraça": "Kraça küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. İstavrit için asgari boy 12 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "İspendek": "İspendek küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Levrek için asgari boy 25 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın.",
+    "Lidaki": "Lidaki küçük veya boyu belirsiz bireyleri ifade edebilir. Koruma amaçlı hedef av önerisi verilmez. Çipura için asgari boy 20 cm; boy adları yöreye ve kaynağa göre değişir. Balığı ölçün, sınır altındaysa alıkoymayın."
+  },
+  "sizeAliases": {
+    "Defne yaprağı": "Lüfer",
+    "Çinekop": "Lüfer",
+    "Kaba çinekop": "Lüfer",
+    "Sarıkanat": "Lüfer",
+    "Kaba lüfer": "Lüfer",
+    "Kofana": "Lüfer",
+    "Sırtıkara": "Lüfer",
+    "Palamut vanozu": "Palamut",
+    "Çingene palamudu": "Palamut",
+    "Kestane palamudu": "Palamut",
+    "Zindandelen": "Palamut",
+    "Torik": "Palamut",
+    "Sivri": "Palamut",
+    "Altıparmak": "Palamut",
+    "Peçuta": "Palamut",
+    "Kraça": "İstavrit",
+    "İspendek": "Levrek",
+    "Lidaki": "Çipura"
   }
 };
