@@ -6,6 +6,7 @@ let auth=null,db=null,F=null,T=null,S=null,profile=null,ready=false,records={},v
 let listener=()=>{};
 const blank=()=>Object.fromEntries(keys.map(k=>[k,[]]));
 export const member=()=>!!(profile?.emailVerified&&ready&&auth?.currentUser?.uid===profile.uid);
+export function communitySession(){if(!member())throw Error("Doğrulanmış üyelik gerekli.");return {db,S,uid:profile.uid};}
 export const busy=()=>pending;
 export const user=()=>profile?{uid:profile.uid,name:profile.displayName||"Balıkçı",email:profile.email,verified:profile.emailVerified}:null;
 export const read=k=>member()&&keys.includes(k)?JSON.parse(JSON.stringify(records[k]||[])):[];
@@ -160,6 +161,13 @@ export async function deleteOwnAccount(password=""){
  if(!member()||auth.currentUser?.uid!==uid||pending)throw Error("Oturum değişti veya başka bir kayıt işlemi başladı.");
  pending=true;const g=generation;let purged=false;
  try{
+  // Delete community reports before deleting the identity; fail closed on server errors.
+  for(;;){
+   if(auth.currentUser?.uid!==uid||generation!==g)throw Error("Oturum değişti.");
+   const page=await S.getDocsFromServer(S.query(S.collection(db,"communityReports"),S.where("ownerUid","==",uid),S.limit(100)));
+   if(page.empty)break;
+   const batch=S.writeBatch(db);for(const item of page.docs)batch.delete(item.ref);await batch.commit();
+  }
   await S.runTransaction(db,async tx=>{
    if(auth.currentUser?.uid!==uid||generation!==g)throw Error("Oturum değişti.");
    await Promise.all(keys.map(k=>tx.get(root(uid,k))));

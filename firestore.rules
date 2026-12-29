@@ -23,6 +23,50 @@ service cloud.firestore {
           && request.resource.data.payload is string && request.resource.data.payload.size() <= 120000;
       }
     }
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function communityAdmin() {
+      return verified() && exists(/databases/$(database)/documents/communityAdmins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/communityAdmins/$(request.auth.uid)).data.enabled == true;
+    }
+    function bounded(v, n) { return v is string && v.size() <= n; }
+    function validReport(d) {
+      return d.keys().hasAll(['ownerUid','author','date','period','region','place','fish','outcome','count','method','bait','wind','wave','clarity','note','photo','status','moderationNote','createdAt','updatedAt'])
+        && d.keys().hasOnly(['ownerUid','author','date','period','region','place','fish','outcome','count','method','bait','wind','wave','clarity','note','photo','status','moderationNote','createdAt','updatedAt'])
+        && bounded(d.author,40) && d.author.size() >= 3 && bounded(d.ownerUid,128)
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.period in ['Sabah','Öğle','Akşam','Gece','Belirtilmedi']
+        && bounded(d.region,100) && bounded(d.place,150) && bounded(d.fish,100)
+        && d.outcome in ['Balık alıkonuldu','Yakala-bırak','Boş av','Saha gözlemi']
+        && (d.count == null || (d.count is int && d.count >= 0 && d.count <= 999))
+        && (d.outcome != 'Boş av' || d.count == 0)
+        && (d.outcome != 'Saha gözlemi' || d.count == null)
+        && (!(d.outcome in ['Balık alıkonuldu','Yakala-bırak']) || d.count != 0)
+        && bounded(d.method,40) && bounded(d.bait,70) && bounded(d.wind,30)
+        && bounded(d.wave,30) && bounded(d.clarity,30) && bounded(d.note,400)
+        && bounded(d.photo,120000) && (d.photo == '' || d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+        && d.status in ['pending','approved','rejected'] && bounded(d.moderationNote,200)
+        && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    match /communityAdmins/{uid} {
+      allow get: if owns(uid);
+      allow list, write: if false;
+    }
+    match /communityReports/{id} {
+      allow get: if verified() && (resource.data.ownerUid == request.auth.uid || resource.data.status == 'approved' || communityAdmin());
+      allow list: if verified() && request.query.limit <= 100 && (resource.data.ownerUid == request.auth.uid || resource.data.status == 'approved' || communityAdmin());
+      allow create: if verified() && validReport(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.moderationNote == ''
+        && request.resource.data.createdAt == request.time;
+      allow update: if verified() && validReport(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && ((resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending'
+              && request.resource.data.moderationNote == '')
+            || (communityAdmin() && request.resource.data.status in ['approved','rejected']
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','moderationNote','updatedAt'])));
+      allow delete: if verified() && (resource.data.ownerUid == request.auth.uid || communityAdmin());
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

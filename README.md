@@ -105,3 +105,8 @@ V5.1 son kontrol: hesap değişimlerinde kişisel seçim, tarama ve ekipman önb
 ## V5.3 — MeraPusula marka geçişi
 
 Yeni marka adı, vektör pusula/balık amblemi, favicon, sayfa başlıkları, marka sloganı ve gizlilik ekranı. Önceki GitHub Pages adresi, Firebase projesi, hesap kimlikleri, kişisel kayıt formatları, topluluk deposu ve tüm V5.2 işlevleri korunmuştur. SVG amblem onaylanan görselin web için yeniden çizilmiş sürümüdür.
+
+
+## V5.6 — Firebase topluluk raporları
+
+GitHub hesabı gerekmez. Mevcut Spark projesinde güvenli rapor kaydı ve yönetici onayı için [kurulum ve kabul testleri](V56_FIREBASE_SETUP.md) uygulanmalıdır. Eski raporlar otomatik taşınmaz.
