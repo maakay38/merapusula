@@ -33,10 +33,7 @@ service cloud.firestore {
       return d.keys().hasAll(['ownerUid','author','date','period','region','place','fish','outcome','count','method','bait','wind','wave','clarity','note','photo','status','moderationNote','createdAt','updatedAt'])
         && d.keys().hasOnly(['ownerUid','author','date','period','region','place','fish','outcome','count','method','bait','wind','wave','clarity','note','photo','status','moderationNote','createdAt','updatedAt'])
         && bounded(d.author,40) && d.author.size() >= 3 && bounded(d.ownerUid,128)
-        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2} { allow read, write: if false; }
-  }
-}
-)
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && d.period in ['Sabah','Öğle','Akşam','Gece','Belirtilmedi']
         && bounded(d.region,100) && bounded(d.place,150) && bounded(d.fish,100)
         && d.outcome in ['Balık alıkonuldu','Yakala-bırak','Boş av','Saha gözlemi']
@@ -46,10 +43,7 @@ service cloud.firestore {
         && (!(d.outcome in ['Balık alıkonuldu','Yakala-bırak']) || d.count != 0)
         && bounded(d.method,40) && bounded(d.bait,70) && bounded(d.wind,30)
         && bounded(d.wave,30) && bounded(d.clarity,30) && bounded(d.note,400)
-        && bounded(d.photo,120000) && (d.photo == '' || d.photo.matches('^data:image/jpeg;base64,.* { allow read, write: if false; }
-  }
-}
-))
+        && bounded(d.photo,120000) && (d.photo == '' || d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
         && d.status in ['pending','approved','rejected'] && bounded(d.moderationNote,200)
         && d.createdAt is timestamp && d.updatedAt == request.time;
     }
