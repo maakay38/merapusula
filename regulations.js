@@ -1,5 +1,5 @@
 // V4.6 · 6/2 amateur fishing regulation, verified 2026-12-27.
-import D from "./data.js?v=marmara-1";
+import D from "./data.js?v=5-5-fish";
 export const sources={
  base:"https://www.resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
  amendment25:"https://www.resmigazete.gov.tr/eskiler/2025/04/20250416-4.htm",
@@ -70,7 +70,7 @@ export function speciesCheck(f,t){
  const range=extraSpecies[f]?.range?[extraSpecies[f].range]:D.seasonalClosures[f]||[];
  if(range.some(([a,b])=>inRange(t.slice(5),a,b)))return {...result,level:"high",title:"Seçili tarihte av yasağı"};
  if(extraSpecies[f]?.permit)return {...result,level:"caution",title:"Özel izin gerekiyor"};
- if(D.noTarget[f])return {...result,level:"caution",title:"Uygulamada hedef av önerisi yok (güvenlik)"};
+ if(D.noTarget[f])return {...result,level:"caution",title:D.noTarget[f]};
  return result;
 }
 export function siteCheck(site,method,t){

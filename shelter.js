@@ -1,5 +1,5 @@
 // V4.2: relative coastal weather comparison, not a shoreline/safety model.
-import * as M from "./model.js?v=marmara-1";
+import * as M from "./model.js?v=5-5-fish";
 const RAD=Math.PI/180;
 export function distanceKm(a,b){const dlat=(b.lat-a.lat)*RAD,dlon=(b.lon-a.lon)*RAD,x=Math.sin(dlat/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dlon/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,x)))}
 export const pointKey=p=>[p.lat.toFixed(5),p.lon.toFixed(5)].join(",");

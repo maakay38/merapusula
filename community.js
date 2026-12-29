@@ -1,4 +1,4 @@
-import D from "./data.js?v=marmara-1";
+import D from "./data.js?v=5-5-fish";
 export const repo="https://github.com/maakay38/merapusula";
 export const approval="av-raporu-onayli";
 export const api="https://api.github.com/repos/maakay38/merapusula/issues?state=open&labels="+approval+"&sort=created&direction=desc&per_page=100";
