@@ -185,3 +185,15 @@ body.map-full-open{overflow:hidden}
   .weather-dashboard > .card:last-child{order:3}
   .weather-dashboard > *, .weather-workspace > .card{min-width:0}
 }
+
+/* V5.6.1: compact account entry and settings. */
+.account-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:stretch}
+.account-switch button{width:100%;min-width:0;min-height:44px;padding:8px 6px;line-height:1.22;overflow-wrap:break-word;text-align:center}
+.account-switch .account-guest-switch{border:1px solid #c8dcdf;background:#f5fafb;color:#086b75}
+.account-switch button:disabled{opacity:.55;cursor:wait}
+.account-settings-form{display:grid;gap:8px;margin-top:12px}
+.account-settings-form .field{margin:0;min-width:0}
+.account-settings-form .btn{justify-self:start;margin:0}
+.account-settings-form .muted{margin:0}
+#accountNotice:not(:empty){margin-top:9px;padding:10px 12px;border:1px solid #c9e0e2;border-radius:8px;background:#edf7f7;color:#14525e;font-weight:600}
+@media(max-width:380px){.account-switch button{font-size:12px;padding:6px 3px}}

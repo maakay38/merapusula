@@ -61,9 +61,39 @@ async function sendVerification(u){
    throw Error("Firebase e-posta gönderimini geçici olarak sınırlandırdı. Yeni deneme yapmadan önce en az 30 dakika bekleyin; süre dolduğunda da sınır devam edebilir.");
   }throw e}
 }
+
+// Profile and password settings only modify the authenticated Firebase account.
+export function validateDisplayName(value){
+ const name=String(value??"").trim();
+ if(name.length<3||name.length>40||/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069@]/.test(name))throw Error("Görünen ad 3–40 karakter olmalı; e-posta veya kişisel iletişim bilgisi kullanmayın.");
+ return name;
+}
+export function validateNewPassword(current,next){
+ if(!current)throw Error("Mevcut şifrenizi girin.");
+ if(typeof next!=="string"||next.length<10)throw Error("Yeni şifre en az 10 karakter olmalı.");
+ if(current===next)throw Error("Yeni şifreniz mevcut şifreden farklı olmalı.");
+}
+export function canChangePassword(){return member()&&(auth.currentUser.providerData||[]).some(p=>p.providerId==="password")}
+export async function updateDisplayName(value){
+ if(!member())throw Error("Önce doğrulanmış hesabınızla giriş yapın.");
+ const u=auth.currentUser,name=validateDisplayName(value),g=generation;
+ await T.updateProfile(u,{displayName:name});
+ if(g!==generation||auth.currentUser?.uid!==u.uid)throw Error("Oturum değişti.");
+ profile=u;return name;
+}
+export async function changePassword(current,next){
+ if(!member())throw Error("Önce doğrulanmış hesabınızla giriş yapın.");
+ if(!canChangePassword())throw Error("Google ile giriş yaptığınız hesabın şifresini Google üzerinden yönetin.");
+ validateNewPassword(current,next);
+ const u=auth.currentUser,g=generation;
+ await T.reauthenticateWithCredential(u,T.EmailAuthProvider.credential(u.email,current));
+ if(g!==generation||auth.currentUser?.uid!==u.uid)throw Error("Oturum değişti.");
+ await T.updatePassword(u,next);
+}
+
 export async function signUp(name,email,password){
  if(!auth)throw Error("Üyelik servisi henüz hazır değil.");
- name=name.trim();if(name.length<3||name.length>40||/[<>\u0000-\u001f]/.test(name))throw Error("Kullanıcı adı 3–40 karakter olmalı.");
+ name=validateDisplayName(name);
  if(password.length<10)throw Error("Şifre en az 10 karakter olmalı.");
  const result=await T.createUserWithEmailAndPassword(auth,email.trim(),password);
  await T.updateProfile(result.user,{displayName:name});await activate(result.user);await sendVerification(result.user);
@@ -94,6 +124,8 @@ export function explain(e){const code=e?.code||"";return ({
  "auth/wrong-password":"E-posta veya şifre hatalı.",
  "auth/user-not-found":"E-posta veya şifre hatalı.",
  "auth/weak-password":"Daha güçlü bir şifre seçin.",
+ "auth/password-does-not-meet-requirements":"Yeni şifre güvenlik politikasındaki koşulları karşılamıyor.",
+ "auth/requires-recent-login":"Güvenlik için yeniden giriş yapıp tekrar deneyin.",
  "auth/too-many-requests":"Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
  "auth/network-request-failed":"İnternet bağlantısı kurulamadı.",
  "auth/operation-not-allowed":"Bu giriş yöntemi Firebase'de henüz etkinleştirilmedi.",
