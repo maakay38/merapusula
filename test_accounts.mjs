@@ -15,3 +15,6 @@ test("invalid record and oversized data fail safely",()=>{
 });
 
 test("guest cannot export or delete member data",async()=>{await assert.rejects(()=>A.exportData(),/doğrulanmış/);await assert.rejects(()=>A.deleteOwnAccount(),/doğrulanmış/);});
+
+test("display name validation rejects email and control characters",()=>{assert.equal(A.validateDisplayName("  Denizci  "),"Denizci");for(const x of ["ab","user@example.com","<script>","a".repeat(41),"a\u0000b"])assert.throws(()=>A.validateDisplayName(x));});
+test("password change validation and verified membership",async()=>{assert.throws(()=>A.validateNewPassword("","Abcdef123!"));assert.throws(()=>A.validateNewPassword("oldpassword","short"));assert.throws(()=>A.validateNewPassword("abcdefghij","abcdefghij"));assert.doesNotThrow(()=>A.validateNewPassword("oldpassword","newpassword!"));assert.equal(A.canChangePassword(),false);await assert.rejects(()=>A.updateDisplayName("Denizci"),/doğrulanmış/);await assert.rejects(()=>A.changePassword("oldpassword","newpassword!"),/doğrulanmış/);});
