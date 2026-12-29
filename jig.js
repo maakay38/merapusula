@@ -1,6 +1,6 @@
 // V4.4 · practical starting-weight rules, not hydrodynamic simulations.
-import D from "./data.js?v=marmara-1";
-import * as M from "./model.js?v=marmara-1";
+import D from "./data.js?v=5-5-fish";
+import * as M from "./model.js?v=5-5-fish";
 export const AUTO="Otomatik";
 export const rigLabels={metal:"Metal jig",head:"Jighead + silikon",hard:"Kaşık / maket balık",bottom:"Yemli dip kurşunu",float:"Şamandıralı takım",sabiki:"Çapari kurşunu"};
 export const techniques=["LRF","Hafif spin","Spin","Shore jig","Dip takımı","Surfcasting","Şamandıra","Çapari"];
@@ -8,6 +8,7 @@ const pelagic=new Set(["İstavrit","Kupes","Hamsi","Sardalya","Uskumru","Kolyoz"
 const weights=[.5,.8,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,12,14,15,16,18,20,22,24,25,28,30,35,40,45,50,55,60,70,80];
 export const isNumber=x=>typeof x==="number"&&Number.isFinite(x);
 export function options(f){
+ if(D.noTarget[f])return [];
  const out=[];
  for(const t of techniques){
   const range=D.ranges[f]?.[t];if(!range)continue;
