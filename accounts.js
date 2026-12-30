@@ -3,9 +3,12 @@ import { firebaseConfig } from "./account-config.js?v=5-1";
 export const keys=["favorites","gear","journal","mera-observations","pollution","checklist"];
 export const configured=!!(firebaseConfig?.apiKey&&firebaseConfig?.projectId&&firebaseConfig?.authDomain&&firebaseConfig?.appId);
 let auth=null,db=null,F=null,T=null,S=null,profile=null,ready=false,records={},versions={},generation=0,pending=false,initPromise=null;
-let listener=()=>{},adminRole=false;
+let listener=()=>{},adminRole=false,sessionUntil=0,sessionTimer=0,expiring=false;
+export const SESSION_MS=3*60*60*1000;
+export function sessionExpiry(authTime){const t=typeof authTime==='number'?authTime*1000:Date.parse(authTime);return Number.isFinite(t)&&t>0?t+SESSION_MS:0}
+export const remainingSession=(until=sessionUntil,now=Date.now())=>Math.max(0,until-now);
 const blank=()=>Object.fromEntries(keys.map(k=>[k,[]]));
-export const member=()=>!!(profile?.emailVerified&&ready&&auth?.currentUser?.uid===profile.uid);
+export const member=()=>!!(profile?.emailVerified&&ready&&remainingSession()>0&&auth?.currentUser?.uid===profile.uid);
 export function communitySession(){if(!member())throw Error("Doğrulanmış üyelik gerekli.");return {db,S,uid:profile.uid};}
 export const busy=()=>pending;
 export const isAdmin=()=>member()&&adminRole;
@@ -21,18 +24,33 @@ export async function start(onChange){
   try{
    [F,T,S]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
    const app=F.initializeApp(firebaseConfig);
-   auth=T.getAuth(app);await T.setPersistence(auth,T.browserSessionPersistence);db=S.getFirestore(app);
+   auth=T.getAuth(app);await T.setPersistence(auth,T.browserLocalPersistence);db=S.getFirestore(app);
+   window.addEventListener('focus',checkSession);window.addEventListener('pageshow',checkSession);document.addEventListener('visibilitychange',checkSession);
    T.onAuthStateChanged(auth,u=>activate(u).catch(e=>listener({state:"error",error:explain(e)})));
   }catch(e){listener({state:"error",error:explain(e)});initPromise=null}
  })();return initPromise
 }
-function reset(){adminRole=false;ready=false;records=blank();versions={};pending=false}
+function reset(){clearTimeout(sessionTimer);sessionTimer=0;sessionUntil=0;adminRole=false;ready=false;records=blank();versions={};pending=false}
+function checkSession(){if(!profile||!sessionUntil||expiring)return;if(!remainingSession()){expireSession(profile).catch(()=>{});return}clearTimeout(sessionTimer);sessionTimer=setTimeout(checkSession,remainingSession()+25)}
+async function expireSession(u){if(expiring||!u||auth?.currentUser?.uid!==u.uid)return;expiring=true;++generation;profile=null;reset();listener({state:'loading'});try{await T.signOut(auth);listener({state:'expired'})}catch(e){listener({state:'error',error:'Oturum süresi doldu. Sayfayı yenileyip tekrar giriş yapın.'})}finally{expiring=false}}
+// One attempted anonymous visit per browser tab; never sends an identifier.
+let guestAttempted=false;
+export async function recordGuestVisit(){
+ if(guestAttempted||!initPromise)return false;
+ await initPromise;if(!auth||!db||!S)return false;await auth.authStateReady();
+ if(auth.currentUser||guestAttempted||!navigator.onLine)return false;
+ try{if(sessionStorage.getItem('merapusula-guest-v1'))return false;sessionStorage.setItem('merapusula-guest-v1','1')}catch{}
+ guestAttempted=true;
+ await S.setDoc(S.doc(db,'analytics','guestVisits'),{count:S.increment(1),updatedAt:S.serverTimestamp()},{merge:true});return true;
+}
 async function activate(u){
  const g=++generation;profile=u;reset();
  if(!u){listener({state:"signed-out"});return}
- if(!u.emailVerified){listener({state:"verify"});return}
  listener({state:"loading"});
  try{
+  const token=await u.getIdTokenResult();if(g!==generation)return;
+  sessionUntil=sessionExpiry(token.authTime);if(!remainingSession()){await expireSession(u);return}checkSession();
+  if(!u.emailVerified){listener({state:"verify"});return}
   const result=await Promise.all(keys.map(k=>loadKey(u.uid,k)));
   if(g!==generation)return;
   result.forEach((x,i)=>{records[keys[i]]=x.value;versions[keys[i]]=x.version});
@@ -130,7 +148,7 @@ export async function loginGoogle(){
 export async function resend(){if(!auth?.currentUser)throw Error("Önce giriş yapın.");await sendVerification(auth.currentUser)}
 export async function verifyEmail(){
  if(!auth?.currentUser)throw Error("Önce giriş yapın.");
- await T.reload(auth.currentUser);await auth.currentUser.getIdToken(true);await activate(auth.currentUser);if(!auth.currentUser.emailVerified)throw Error("E-posta henüz doğrulanmamış. Gelen kutusu, Spam ve Gereksiz klasörlerini kontrol edin.")
+ await T.reload(auth.currentUser);await auth.currentUser.getIdToken(true);await activate(auth.currentUser);if(!auth.currentUser?.emailVerified)throw Error("E-posta henüz doğrulanmamış. Gelen kutusu, Spam ve Gereksiz klasörlerini kontrol edin.")
 }
 export async function resetPassword(email){if(!auth)throw Error("Üyelik servisi hazır değil.");if(!email.trim())throw Error("E-posta adresinizi yazın.");await T.sendPasswordResetEmail(auth,email.trim())}
 export async function logout(){if(pending)throw Error("Kayıt işlemi tamamlanana kadar bekleyin.");if(auth)await T.signOut(auth);else {profile=null;reset();listener({state:"signed-out"})}}
