@@ -42,12 +42,19 @@ export function parseIssue(item,t=today()){
  const photo=after.match(/https:\/\/github\.com\/user-attachments\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=[\s"')<]|$)/i)?.[0]||null;
  return {...data,number:item.number,author:login,url:repo+"/issues/"+item.number,photo,created:typeof item.created_at==="string"?item.created_at:""};
 }
+export const DEFAULT_REPORT_DAYS=90;
+export const REPORT_PAGE_SIZE=25;
+export function cutoffDate(days,t=today()){if(!Number.isInteger(days)||days<=0)return "";return new Date(Date.parse(t+"T00:00:00Z")-(days-1)*86400000).toISOString().slice(0,10)}
+export function sortReports(records,direction="desc"){
+ const factor=direction==="asc"?1:-1;
+ return [...records].sort((a,b)=>factor*String(a.date).localeCompare(String(b.date))||(b.updatedAt?.seconds??0)-(a.updatedAt?.seconds??0)||(b.number??0)-(a.number??0)||String(a.id??"").localeCompare(String(b.id??"")));
+}
 export function filterReports(records,filter={},t=today()){
  const upper=Date.parse(t+"T00:00:00Z");
- return records.filter(r=>{
+ return sortReports(records.filter(r=>{
   const age=(upper-Date.parse(r.date+"T00:00:00Z"))/86400000;
   return (!filter.region||r.region===filter.region)&&(!filter.fish||r.fish===filter.fish)&&(!filter.outcome||r.outcome===filter.outcome)&&(!filter.days||(age>=0&&age<filter.days));
- }).sort((a,b)=>b.date.localeCompare(a.date)||b.number-a.number);
+ }),filter.sort);
 }
 export function counts(records){return {total:records.length,catches:records.filter(r=>["Balık alıkonuldu","Yakala-bırak"].includes(r.outcome)).length,empty:records.filter(r=>r.outcome==="Boş av").length,observations:records.filter(r=>r.outcome==="Saha gözlemi").length}}
 export async function loadReports(signal){

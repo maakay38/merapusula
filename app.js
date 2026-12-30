@@ -1,9 +1,9 @@
 import D from "./data.js?v=5-5-fish";
 import * as A from "./accounts.js?v=5-9";
 import {lockAccountControls,unlockAccountControls} from "./account-ui.js?v=5-6-1";
-import * as CC from "./community-cloud.js?v=5-9";
-import * as ADM from "./admin-cloud.js?v=5-9";
-import * as Q from "./community.js?v=5-5-1-report";
+import * as CC from "./community-cloud.js?v=5-10";
+import * as ADM from "./admin-cloud.js?v=5-10";
+import * as Q from "./community.js?v=5-10";
 import * as R from "./regulations.js?v=5-5-fish";
 import * as P from "./pollution.js?v=4-5";
 import * as J from "./jig.js?v=5-5-fish";
@@ -584,19 +584,36 @@ function tvPage(){
 }
 
 // V5.0 · Public reports are user-submitted and manually moderated on GitHub.
-let communityTimer=null,communityAbort=null,communityFilter={days:30,region:"",fish:"",outcome:""},communityRecords=[],communityLast=0,communityError="",communityLoading=false;
+let communityTimer=null,communityAbort=null,communityFilter={days:Q.DEFAULT_REPORT_DAYS,region:"",fish:"",outcome:"",sort:"desc"},communityRecords=[],communityLast=0,communityError="",communityLoading=false;
+// Compact report shared by community and moderation views; no inline photo load.
+function reportCard(r,controls="",state="",showNote=false){
+ const fields=[["Av tekniği",r.method],["Yem / takım",r.bait],["Rüzgâr",r.wind],["Dalga",r.wave],["Su berraklığı",r.clarity]].filter(([,value])=>value&&value!=="Belirtilmedi");
+ const outcomeClass=r.outcome==="Boş av"?"empty":r.outcome==="Saha gözlemi"?"observe":"catch";
+ const photo=r.photo&&CC.validPhoto(r.photo)?'<button type="button" class="btn outline report-photo-button" data-report-photo="'+E(r.id)+'">▧ Görseli gör</button>':"";
+ const date=String(r.date||"").split("-").reverse().join(".");
+ return '<article class="community-report compact-report"><div class="report-top"><div class="report-person"><strong>'+E(r.author)+'</strong><small>'+E(date+" · "+(r.period||"Belirtilmedi"))+'</small></div><div class="report-catch"><strong>'+E(r.fish)+'</strong>'+(r.count==null?"":'<span class="report-count">'+E(r.count)+' adet</span>')+'</div><div class="report-status"><span class="community-outcome '+outcomeClass+'">'+E(r.outcome)+'</span>'+(state?'<small>'+E(state)+'</small>':"")+'</div></div><div class="report-location">📍 '+E([r.region,r.place].filter(Boolean).join(" · "))+'</div><div class="report-details"><div class="community-tags">'+fields.map(([k,v])=>'<span><b>'+E(k)+':</b> '+E(v)+'</span>').join("")+'</div><div class="actions report-actions">'+photo+controls+'</div></div>'+(r.note?'<details class="report-note"><summary>Av notu</summary><p>'+E(r.note)+'</p></details>':"")+(showNote&&r.moderationNote?'<p class="report-moderation">'+E("Yönetici notu: "+r.moderationNote)+'</p>':"")+'</article>';
+}
+function openReportPhoto(r,trigger){
+ if(!r?.photo||!CC.validPhoto(r.photo))return;
+ const old=$("reportPhotoDialog");if(old)old.remove();
+ const dlg=document.createElement("dialog");dlg.id="reportPhotoDialog";dlg.className="report-photo-dialog";dlg.setAttribute("aria-labelledby","reportPhotoTitle");
+ dlg.innerHTML='<div class="report-photo-heading"><h2 id="reportPhotoTitle">Av fotoğrafı</h2><button type="button" class="btn outline" aria-label="Görseli kapat">✕ Kapat</button></div><img alt="Av raporuna eklenen fotoğraf"><p class="muted"></p>';
+ dlg.querySelector("img").src=r.photo;dlg.querySelector("p").textContent=[r.author,r.fish,r.date].filter(Boolean).join(" · ");
+ dlg.querySelector("button").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener("close",()=>{dlg.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true})},{once:true});
+ $("page").append(dlg);dlg.showModal();dlg.querySelector("button").focus();
+}
 function communityPage(){
- const filter={days:30,region:"",fish:"",outcome:""};
+ const filter=communityFilter;
  const group=D.locationGroups[point.name]||Q.regions[0];
- const head='<section class="card community-hero"><div><div class="community-kicker">BALIKÇI TOPLULUĞU</div><h2>Meradan gerçek av raporları</h2><p>Av var mı, hangi takım çalıştı, su nasıldı? Boş avları da paylaşın.</p></div><div class="actions">'+btn("+ Av raporu paylaş","communityCreate")+btn("↻ Yenile","communityRefresh","outline")+'</div></section>';
- const filters='<section class="card community-filters"><div class="community-title"><h2>Canlı rapor akışı</h2><span id="communitySync" class="muted" role="status" aria-live="polite"></span></div><div class="community-filter-grid">'+select("comRange",["Son 7 gün","Son 30 gün","Son 90 gün","Tümü"],filter.days===7?"Son 7 gün":filter.days===90?"Son 90 gün":filter.days===0?"Tümü":"Son 30 gün","Av tarihi")+select("comRegion",["Tüm bölgeler",...Q.regions],filter.region||"Tüm bölgeler","Bölge")+select("comFish",["Tüm türler",...Q.species],filter.fish||"Tüm türler","Balık")+select("comOutcome",["Tüm sonuçlar",...Q.outcomes],filter.outcome||"Tüm sonuçlar","Av sonucu")+'</div><div id="communityStats" class="community-stats"></div><small class="muted">Yalnız yönetici onaylı, açık raporlar · En fazla 100 kayıt · Kişisel beyan, bilimsel ölçüm veya av garantisi değildir.</small></section>';
+ const head='<section class="card community-hero"><div><h2>Meradan av raporları</h2><p>Av deneyimlerini ve boş avları paylaşın.</p></div><div class="actions">'+btn("+ Av raporu paylaş","communityCreate")+btn("↻ Yenile","communityRefresh","outline")+'</div></section>';
+ const filters='<section class="card community-filters"><div class="community-title"><h2>Canlı rapor akışı</h2><span id="communitySync" class="muted" role="status" aria-live="polite"></span></div><div class="community-filter-grid">'+select("comRange",["Son 7 gün","Son 30 gün","Son 90 gün","Son 180 gün","Tümü"],({"7":"Son 7 gün","30":"Son 30 gün","90":"Son 90 gün","180":"Son 180 gün","0":"Tümü"})[filter.days]||"Son 90 gün","Av tarihi")+select("comSort",["Yeni → eski","Eski → yeni"],filter.sort==="asc"?"Eski → yeni":"Yeni → eski","Sıralama")+select("comRegion",["Tüm bölgeler",...Q.regions],filter.region||"Tüm bölgeler","Bölge")+select("comFish",["Tüm türler",...Q.species],filter.fish||"Tüm türler","Balık")+select("comOutcome",["Tüm sonuçlar",...Q.outcomes],filter.outcome||"Tüm sonuçlar","Av sonucu")+'</div><div id="communityStats" class="community-stats"></div><small class="muted">Yönetici onaylı raporlar · İstatistik ve bölge/tür/sonuç filtreleri yüklenen kayıtları gösterir · Kişisel beyan, av garantisi değildir.</small></section>';
  const form='<section class="card community-form" id="communityFormCard" hidden><div class="community-title"><h2><span id="comFormTitle">Yeni av raporu</span></h2><button type="button" class="btn outline" id="communityClose">Kapat</button></div><form id="communityForm"><div class="community-form-grid">'+input("comAuthor","Görünen ad",A.user()?.name||"Balıkçı","text",'required minlength="3" maxlength="40"')+''+input("comDate","Av tarihi",Q.today(),"date",'required max="'+Q.today()+'" min="2000-01-01"')+select("comPeriod",Q.periods,"Belirtilmedi","Zaman aralığı")+select("comFormRegion",Q.regions,group,"Bölge")+select("comPlace",[Q.hidden,...Q.places(group)],Q.hidden,"Mera (isteğe bağlı)")+select("comFormFish",Q.species,fish,"Hedef / avlanan tür")+select("comFormOutcome",Q.outcomes,"Boş av","Av sonucu")+input("comCount","Balık adedi (isteğe bağlı)","0","number",'min="0" max="999" step="1" disabled')+select("comMethod",Q.methods,"LRF","Av tekniği")+input("comBait","Yem / jig / takım","","text",'maxlength="70" placeholder="Örn. 5 g jig, silikon"')+select("comWind",Q.winds,"Belirtilmedi","Gözlenen rüzgâr")+select("comWave",Q.waves,"Belirtilmedi","Gözlenen dalga")+select("comClarity",Q.clarity,"Belirtilmedi","Su berraklığı")+'</div><label class="field">Av deneyimi / not<textarea id="comNote" rows="3" maxlength="400" placeholder="Takım, renk, sunum, balığın davranışı… kişisel bilgi veya özel koordinat yazmayın."></textarea></label><div class="community-privacy"><strong>🔒 Mera gizliliği ve fotoğraf</strong><p>Varsayılan olarak sadece geniş bölge paylaşılır; GPS, özel koordinat ve favori kayıtlarınız gönderilmez. İsterseniz hazır kıyı adını seçin. İsteğe bağlı tek fotoğraf ekleyebilirsiniz. Fotoğraf küçültülür ve yeniden kodlanır. Yüz, plaka, özel konum ve kişisel bilgi paylaşmayın.</p><label class="community-agree"><input type="checkbox" id="comAgree" required> Raporun ve görünen adımın doğrulanmış MeraPusula üyelerine, yönetici onayından sonra gösterileceğini biliyorum.</label></div><label class="field">Fotoğraf (isteğe bağlı, JPG / PNG / WebP)<input id="comPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="comPhotoPreview"></div><button type="button" class="btn outline" id="comPhotoRemove">Fotoğrafı kaldır</button><div id="communityFormError" role="alert"></div><div class="actions"><button type="submit" id="comSubmit" class="btn primary">Raporu kaydet ve onaya gönder</button></div><small class="muted">GitHub hesabı gerekmez. Kayıt Firebase veritabanına yapılır.</small></form></section>';
 
- const sections='<section class="card"><div class="actions">'+btn("Onaylı raporlar","comModeFeed")+btn("Raporlarım","comModeMine","outline")+ '<button class="btn outline" id="comModeAdmin" hidden>⚙ Yönetici onayı</button></div><p id="comStatus" role="status" aria-live="polite"></p></section>';
- const feed='<section class="card community-feed"><div id="communityFeed" class="community-list" aria-live="polite"></div></section>';
+ const sections='<section class="card community-modes"><div class="actions">'+btn("Onaylı raporlar","comModeFeed")+btn("Raporlarım","comModeMine","outline")+ '<button class="btn outline" id="comModeAdmin" hidden>⚙ Yönetici onayı</button></div><p id="comStatus" role="status" aria-live="polite"></p></section>';
+ const feed='<section class="card community-feed"><div id="communityFeed" class="community-list compact-report-list" aria-live="polite"></div><div class="community-paging"><button type="button" class="btn outline" id="comMore" hidden>Daha fazla rapor yükle</button><small id="comLoaded" class="muted"></small></div></section>';
  $("page").innerHTML='<div class="stack community-page">'+head+sections+form+'<div id="comFilterWrap">'+filters+'</div>'+feed+card("Topluluk kuralları","<p>Yalnız kendi deneyiminizi paylaşın. Yasaklı av, kişisel bilgi, reklam ve hakaret onaylanmaz. Raporlar kişisel beyandır, av garantisi değildir. Özel koordinatlar ve e-posta rapora otomatik eklenmez.</p>")+'</div>';
  const root=$("communityFeed"),uid=A.user().uid,live=()=>tab==="community"&&A.member()&&A.user()?.uid===uid&&$("communityFeed")===root;
- let lists={feed:[],mine:[],pending:[],admin:false},mode="feed",loading=false,ready=false,working=false,editing=null,photo="",photoBusy=false,photoRun=0;
+ let records=[],admin=false,mode="feed",loading=false,ready=false,working=false,editing=null,photo="",photoBusy=false,photoRun=0,cursor=null,more=false,fallback=false;
  const status=(s)=>{if(live())$("comStatus").textContent=s};
  const err=s=>{if(live())$("communityFormError").textContent=s};
  const val=id=>$(id).value;
@@ -607,39 +624,43 @@ function communityPage(){
   $("communityRefresh").disabled=loading||working;
   $("comSubmit").disabled=!ready||working||photoBusy;
   $("communityClose").disabled=working;
+  $("comMore").disabled=loading||working;$("comMore").hidden=!more;
+  for(const id of ["comModeFeed","comModeMine","comModeAdmin","comRange","comSort"])$(id).disabled=loading||working;
  }
  function draw(){
   if(!live())return;
-  $("comModeAdmin").hidden=!lists.admin;
-  $("comFilterWrap").hidden=mode!=="feed";
-  $("comModeFeed").className="btn "+(mode==="feed"?"primary":"outline");
-  $("comModeMine").className="btn "+(mode==="mine"?"primary":"outline");
-  $("comModeAdmin").className="btn "+(mode==="admin"?"primary":"outline");
-  buttons();
-  if(!ready){root.innerHTML='<div class="community-empty">'+(loading?"Sunucudan raporlar alınıyor…":"Topluluk verileri doğrulanamadı. Yenile düğmesini kullanın.")+'</div>';return}
-  let records=mode==="feed"?Q.filterReports(lists.feed,filter):mode==="mine"?lists.mine:lists.pending;
-  const summary=Q.counts(records);
+  $("comModeAdmin").hidden=!admin;$("comFilterWrap").hidden=mode!=="feed";
+  for(const [id,m] of [["comModeFeed","feed"],["comModeMine","mine"],["comModeAdmin","admin"]]){$(id).className="btn "+(mode===m?"primary":"outline");$(id).setAttribute("aria-pressed",String(mode===m))}
+  buttons();$("comLoaded").textContent="";
+  if(!ready){root.innerHTML='<div class="community-empty">'+(loading?"Raporlar alınıyor…":"Topluluk verileri alınamadı. Yenile düğmesini kullanın.")+'</div>';return}
+  const visible=mode==="feed"?Q.filterReports(records,filter):Q.sortReports(records);
+  const summary=Q.counts(visible);
   $("communityStats").innerHTML=[["Rapor",summary.total],["Balık bildirimi",summary.catches],["Boş av",summary.empty],["Gözlem",summary.observations]].map(([name,n])=>'<div class="community-stat"><small>'+E(name)+'</small><strong>'+n+'</strong></div>').join("");
-  $("communitySync").textContent="Sunucudan alındı";
-  if(!records.length){root.innerHTML='<div class="community-empty"><h3>'+ (mode==="mine"?"Henüz raporunuz yok":mode==="admin"?"Onay bekleyen rapor yok":"Filtreye uyan onaylı rapor yok")+'</h3><p>Örnek veya yapay kayıt gösterilmez.</p></div>';return}
-  root.innerHTML=records.map(r=>{
-   const details=[r.method,r.bait,"Rüzgâr: "+r.wind,"Dalga: "+r.wave,"Su: "+r.clarity].filter(Boolean);
+  $("communitySync").textContent=fallback?"Geçici sıralama (indeks bekleniyor)":"Sunucudan alındı";
+  $("comLoaded").textContent=visible.length+" gösterilen / "+records.length+" yüklenen"+(fallback?" · En fazla 100 kayıt; tarih indeksi hazır olunca sayfalama etkinleşir.":more?" · Daha eski/yeni kayıtlar yüklenebilir.":"");
+  if(!visible.length){root.innerHTML='<div class="community-empty"><h3>'+ (mode==="mine"?"Henüz raporunuz yok":mode==="admin"?"Onay bekleyen rapor yok":"Yüklenen kayıtlar içinde filtreye uyan rapor yok")+'</h3>'+(more?"<p>Daha fazla rapor yükleyerek aramayı sürdürün.</p>":"")+'</div>';return}
+  root.innerHTML=visible.map(r=>{
    const state={pending:"Onay bekliyor",approved:"Yayında",rejected:"Reddedildi"}[r.status]||"Bilinmiyor";
-   const controls=mode==="mine"?'<div class="actions"><button class="btn outline" data-action="edit" data-id="'+E(r.id)+'">Düzenle</button><button class="btn outline" data-action="delete" data-id="'+E(r.id)+'">Sil</button></div>':mode==="admin"?'<div class="actions"><button class="btn primary" data-action="approve" data-id="'+E(r.id)+'">Onayla</button><button class="btn outline" data-action="reject" data-id="'+E(r.id)+'">Reddet</button></div>':lists.admin?'<div class="actions"><button class="btn outline" data-action="reject" data-id="'+E(r.id)+'">Yayından kaldır</button></div>':"";
-   return '<article class="community-report"><div class="community-report-head"><div class="community-avatar">'+E(String(r.author).slice(0,2).toUpperCase())+'</div><div><strong>'+E(r.author)+'</strong><small>'+E(r.date+" · "+r.period)+'</small></div><span class="community-outcome">'+E(mode==="feed"?r.outcome:state)+'</span></div><div class="community-report-main"><div><small>📍 '+E(r.region+" · "+r.place)+'</small><h3>'+E(r.fish)+'</h3><small>'+E(r.outcome)+'</small></div>'+(r.count===null?'':'<div class="community-quantity"><strong>'+E(r.count)+'</strong><small>bildirilen adet</small></div>')+'</div><div class="community-tags">'+details.map(x=>'<span>'+E(x)+'</span>').join("")+'</div>'+(r.note?'<p class="community-report-note">'+E(r.note)+'</p>':"")+(r.photo&&CC.validPhoto(r.photo)?'<div class="community-photo"><img src="'+E(r.photo)+'" alt="Av fotoğrafı" loading="lazy"></div>':"")+(mode==="mine"&&r.moderationNote?'<p>'+E("Yönetici notu: "+r.moderationNote)+'</p>':"")+controls+'</article>';
+   const action=(k,label,cls="outline")=>'<button class="btn '+cls+'" data-action="'+k+'" data-id="'+E(r.id)+'">'+E(label)+'</button>';
+   const controls=mode==="mine"?action("edit","Düzenle")+action("delete","Sil"):mode==="admin"?action("approve","Onayla","primary")+action("reject","Reddet"):admin?action("reject","Yayından kaldır"):"";
+   return reportCard(r,controls,mode==="feed"?"":state,mode==="mine");
   }).join("");
  }
- async function refresh(){
-  if(!live()||loading||working)return;
-  loading=true;ready=false;draw();status("Sunucu kontrol ediliyor…");
-  try{const result=await CC.load();if(!live())return;lists=result;ready=true;if(mode==="admin"&&!lists.admin)mode="feed";status("Raporlar güncel.")}
-  catch(e){if(live()){lists={feed:[],mine:[],pending:[],admin:false};status(CC.error(e))}}
+ async function refresh(append=false){
+  if(!live()||loading||working||(append&&!more))return;
+  loading=true;if(!append){ready=false;records=[];cursor=null;more=false;fallback=false}draw();status("Sunucu kontrol ediliyor…");
+  try{
+   if(!append){admin=await CC.moderator();if(!live())return;if(mode==="admin"&&!admin)mode="feed"}
+   const result=await CC.reportPage(mode==="admin"?"pending":mode,{days:mode==="feed"?filter.days:0,sort:mode==="feed"?filter.sort:"desc",cursor:append?cursor:null});
+   if(!live())return;records=append?[...records,...result.rows.filter(r=>!records.some(x=>x.id===r.id))]:result.rows;cursor=result.cursor;more=result.more;fallback=result.fallback;ready=true;status("Raporlar güncel.");
+  }catch(e){if(live()){if(!append)ready=false;status(CC.error(e))}}
   finally{loading=false;draw()}
  }
- function changeMode(m){mode=m;draw()}
+ function changeMode(m){if(loading||working)return;mode=m;refresh()}
  $("comModeFeed").onclick=()=>changeMode("feed");$("comModeMine").onclick=()=>changeMode("mine");$("comModeAdmin").onclick=()=>changeMode("admin");
- $("communityRefresh").onclick=refresh;
- $("comRange").onchange=()=>{filter.days={"Son 7 gün":7,"Son 30 gün":30,"Son 90 gün":90,"Tümü":0}[val("comRange")];draw()};
+ $("communityRefresh").onclick=()=>refresh();$("comMore").onclick=()=>refresh(true);
+ $("comRange").onchange=()=>{filter.days={"Son 7 gün":7,"Son 30 gün":30,"Son 90 gün":90,"Son 180 gün":180,"Tümü":0}[val("comRange")];refresh()};
+ $("comSort").onchange=()=>{filter.sort=val("comSort")==="Eski → yeni"?"asc":"desc";refresh()};
  for(const [id,key,all] of [["comRegion","region","Tüm bölgeler"],["comFish","fish","Tüm türler"],["comOutcome","outcome","Tüm sonuçlar"]])$(id).onchange=()=>{filter[key]=val(id)===all?"":val(id);draw()};
  $("comFormRegion").onchange=()=>{$("comPlace").innerHTML=opt([Q.hidden,...Q.places(val("comFormRegion"))],Q.hidden)};
  function countMode(){const out=val("comFormOutcome"),el=$("comCount");el.disabled=["Boş av","Saha gözlemi"].includes(out);el.min=el.disabled?"0":"1";el.value=out==="Boş av"?"0":""}
@@ -668,8 +689,9 @@ function communityPage(){
   finally{working=false;buttons();if(success&&live()){await refresh();if(ready)status("Rapor kaydedildi ve yönetici onayına gönderildi.")}}
  };
  root.onclick=async e=>{
+  const photoButton=e.target.closest("button[data-report-photo]");if(photoButton&&live()&&ready){openReportPhoto(records.find(r=>r.id===photoButton.dataset.reportPhoto),photoButton);return}
   const b=e.target.closest("button[data-action]");if(!b||working||!ready||!live())return;
-  const r=[...lists.mine,...lists.pending,...lists.feed].find(x=>x.id===b.dataset.id);if(!r)return;
+  const r=records.find(x=>x.id===b.dataset.id);if(!r)return;
   const action=b.dataset.action;if(action==="edit"){openForm(r);return}
   let note="";if(action==="delete"&&!confirm("Rapor kalıcı olarak silinsin mi?"))return;
   if(action==="approve"&&!confirm("Raporun kurallara uygun olduğunu ve yayınlanmasını onaylıyor musunuz?"))return;
@@ -700,22 +722,23 @@ function adminPage(){
   $("adminInfo").textContent=modeNames[mode]+" · "+rows.length+" kayıt yüklendi"+(mode==="members"&&shown.length!==rows.length?" · "+shown.length+" sonuç":"");
   if(!shown.length){root.innerHTML='<p class="muted">'+(busy?"Veriler yükleniyor…":"Gösterilecek kayıt yok.")+'</p>';return}
   if(mode==="members"){root.innerHTML=table(["Görünen ad","E-posta","Son giriş / güncelleme"],shown.map(r=>'<tr>'+td(r.displayName||"Balıkçı")+td(r.email)+td(time(r.lastSeen))+'</tr>').join(""));return}
-  root.innerHTML='<div class="community-list">'+shown.map(r=>{
-   const actions=r.status==="approved"?'<button class="btn outline" data-admin-action="reject" data-id="'+E(r.id)+'">Yayından kaldır</button>':r.status==="rejected"?'<button class="btn primary" data-admin-action="approve" data-id="'+E(r.id)+'">Onayla</button>':'<button class="btn primary" data-admin-action="approve" data-id="'+E(r.id)+'">Onayla</button><button class="btn outline" data-admin-action="reject" data-id="'+E(r.id)+'">Reddet</button>';
-   const values=[r.method,r.bait,"Rüzgâr: "+r.wind,"Dalga: "+r.wave,"Su: "+r.clarity].filter(Boolean);
-   return '<article class="community-report"><div class="community-report-head"><div><strong>'+E(r.author)+'</strong><small>'+E(r.date+" · "+r.period)+'</small></div><span class="community-outcome">'+E(reportStatus[r.status]||"Bilinmiyor")+'</span></div><div class="community-report-main"><div><small>📍 '+E(r.region+" · "+r.place)+'</small><h3>'+E(r.fish)+'</h3><small>'+E(r.outcome)+'</small></div>'+(r.count==null?"":'<div class="community-quantity"><strong>'+E(r.count)+'</strong><small>adet</small></div>')+'</div><div class="community-tags">'+values.map(x=>'<span>'+E(x)+'</span>').join("")+'</div>'+(r.note?'<p class="community-report-note">'+E(r.note)+'</p>':"")+(r.photo&&CC.validPhoto(r.photo)?'<div class="community-photo"><img src="'+E(r.photo)+'" alt="Av fotoğrafı" loading="lazy"></div>':"")+(r.moderationNote?'<p>'+E("Yönetici notu: "+r.moderationNote)+'</p>':"")+'<div class="actions">'+actions+'</div></article>';
+  root.innerHTML='<div class="community-list compact-report-list">'+shown.map(r=>{
+   const action=(k,label,cls="outline")=>'<button class="btn '+cls+'" data-admin-action="'+k+'" data-id="'+E(r.id)+'">'+E(label)+'</button>';
+   const controls=r.status==="approved"?action("reject","Yayından kaldır"):r.status==="rejected"?action("approve","Onayla","primary"):action("approve","Onayla","primary")+action("reject","Reddet");
+   return reportCard(r,controls,reportStatus[r.status]||"Bilinmiyor",true);
   }).join("")+'</div>';
   if(busy)for(const b of root.querySelectorAll("button"))b.disabled=true;
  }
  async function load(append=false){
   if(!live()||busy)return;const n=++request;busy=true;if(!append){rows=[];cursor=null;more=false}draw();status("Sunucu kontrol ediliyor…");
-  try{const data=await ADM.adminPageData(mode,append?cursor:null);if(!live()||n!==request)return;rows=append?[...rows,...data.rows]:data.rows;cursor=data.cursor;more=data.more;status("Sunucu verileri güncellendi.")}
+  try{const data=await ADM.adminPageData(mode,append?cursor:null);if(!live()||n!==request)return;rows=append?[...rows,...data.rows]:data.rows;cursor=data.cursor;more=data.more;status(data.fallback?"Geçici sıralama: tarih indeksi bekleniyor. En fazla 100 kayıt.":"Sunucu verileri güncellendi.")}
   catch(e){if(!live()||n!==request)return;rows=[];cursor=null;more=false;status(CC.error(e))}
   finally{if(n===request){busy=false;draw()}}
  }
  for(const b of document.querySelectorAll("[data-admin-mode]"))b.onclick=()=>{if(busy)return;mode=b.dataset.adminMode;$("adminSearch").value="";load()};
  $("adminSearch").oninput=draw; $("adminRefresh").onclick=()=>{load();refreshGuestStats()};$("adminMore").onclick=()=>load(true);
  root.onclick=async e=>{
+  const photoButton=e.target.closest("button[data-report-photo]");if(photoButton&&live()&&!busy){openReportPhoto(rows.find(r=>r.id===photoButton.dataset.reportPhoto),photoButton);return}
   const b=e.target.closest("button[data-admin-action]");if(!b||busy||!live())return;
   const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;const approve=b.dataset.adminAction==="approve";let note="";
   if(approve){if(!confirm("Raporun topluluk kurallarına uygun olduğunu ve yayınlanmasını onaylıyor musunuz?"))return}
@@ -757,7 +780,7 @@ function accountChange(s){
 }
 function accountPage(){
  const state=accountStatus.state,u=A.user(),isMember=A.member(),isVerify=state==="verify",unconfigured=state==="unconfigured",starting=state==="starting"||state==="loading";
- const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.9</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı. Oturumunuz girişten itibaren 3 saat açık kalır.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
+ const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.10</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı. Oturumunuz girişten itibaren 3 saat açık kalır.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
  const benefits='<section class="card account-benefits"><h2>Üyelik avantajları</h2><div class="account-benefit"><span>♡</span><div><strong>Favori meralar ve özel koordinatlar</strong><small>Adlandırın, listeleyin ve yeniden açın.</small></div></div><div class="account-benefit"><span>▣</span><div><strong>Av malzemelerim</strong><small>Kamış, makine, jig ve takım envanteri.</small></div></div><div class="account-benefit"><span>▤</span><div><strong>Av günlüğü ve saha notları</strong><small>Kayıtlarınız yalnız hesabınızda görünür.</small></div></div><div class="account-benefit"><span>⚓</span><div><strong>Akıllı analizler ve diğer modüller</strong><small>Üyelere özel kişiselleştirilmiş planlama.</small></div></div><p class="muted">Misafirler kayıt yapmadan hava, deniz, yasak bölge bilgilerini ve Av TV’yi görebilir.</p><p class="muted">Üyelik yönetimi için doğrulanmış ad ve e-posta yalnız yetkili yöneticilere gösterilir. Özel av günlükleri, favoriler ve koordinatlar hesabınızda kalır.</p></section>';
  const googleButton='<button type="button" id="accountGoogle" class="account-google" '+(unconfigured?"disabled":"")+'><span class="account-google-letter" aria-hidden="true">G</span><span>Google ile devam et</span></button>';
  let inner="";
