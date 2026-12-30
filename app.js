@@ -1,8 +1,8 @@
 import D from "./data.js?v=5-5-fish";
-import * as A from "./accounts.js?v=5-7";
+import * as A from "./accounts.js?v=5-9";
 import {lockAccountControls,unlockAccountControls} from "./account-ui.js?v=5-6-1";
-import * as CC from "./community-cloud.js?v=5-7";
-import * as ADM from "./admin-cloud.js?v=5-7";
+import * as CC from "./community-cloud.js?v=5-9";
+import * as ADM from "./admin-cloud.js?v=5-9";
 import * as Q from "./community.js?v=5-5-1-report";
 import * as R from "./regulations.js?v=5-5-fish";
 import * as P from "./pollution.js?v=4-5";
@@ -37,7 +37,7 @@ function row(){return rows().find(r=>r.time===hour)||rows().find(r=>r.time.start
 function nextHour(){const r=rows().find(r=>r.time>=M.nowTR())||rows()[0];hour=r?.time||"";day=hour.slice(0,10)}
 function allPoints(){return [...presets,...read("favorites").filter(p=>p&&typeof p.name==="string"&&Number.isFinite(p.lat)&&Number.isFinite(p.lon))]}
 function setPoint(p,keepMapView=false){if(tab!=="legal")legalView=null;if(tab!=="pollution")pollutionMapView=null;mapView=keepMapView&&map?{center:map.getCenter(),zoom:map.getZoom()}:null;point={...p};shore=p.shore||"Bilinmiyor";data=null;day="";hour="";busy=false;loadingId++;message()}
-function go(t){if(A.busy()){message("Kayıt tamamlanana kadar bekleyin.",true);return}if(!tabs.some(x=>x[0]===t))t="weather";if(!allowed(t)){accountReturn=t;accountNotice="Bu bölüm üyelik gerektirir.";t="account"}if(t!=="account"&&accessMode==="choose"&&!A.member())accessMode="guest";tab=t;location.hash=t;document.querySelector(".sidebar").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");message();render()}
+function go(t){if(A.busy()){message("Kayıt tamamlanana kadar bekleyin.",true);return}if(!tabs.some(x=>x[0]===t))t="weather";if(!allowed(t)){accountReturn=t;accountNotice="Bu bölüm üyelik gerektirir.";t="account"}if(t!=="account"&&accessMode==="choose"&&!A.member())accessMode="guest";tab=t;location.hash=t;document.querySelector(".sidebar").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");message();render();if(t!=="account"&&accessMode==="guest")A.recordGuestVisit().catch(()=>{})}
 function paintFreshness(){const el=$("freshness");if(!el)return;const age=data?Math.max(0,Math.floor((Date.now()-data.at)/60000)):0,stale=!!data&&age>=60;el.textContent=data?"Alınma: "+new Date(data.at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+(stale?" · "+age+" dk önce, yenileyin":""):"Henüz tahmin alınmadı";el.classList.toggle("forecast-stale",stale);const net=$("networkStatus");if(net){net.hidden=navigator.onLine;net.textContent=navigator.onLine?"":"Çevrimdışı · yeni tahmin ve kayıt alınamayabilir.";}}
 window.addEventListener("online",paintFreshness);window.addEventListener("offline",paintFreshness);setInterval(paintFreshness,60000);
 function render(){
@@ -685,7 +685,7 @@ function communityPage(){
 
 function adminPage(){
  if(!A.isAdmin()){go("account");return}
- $("page").innerHTML='<div class="admin-shell"><section class="card admin-hero"><div><h2>Yönetim işlemleri</h2></div><div class="actions">'+btn("↻ Yenile","adminRefresh","outline")+'</div></section><section class="card admin-toolbar"><div class="admin-tabs" role="group" aria-label="Yönetim bölümleri"><button class="btn primary" data-admin-mode="members">Üyeler</button><button class="btn outline" data-admin-mode="pending">Onay bekleyen</button><button class="btn outline" data-admin-mode="approved">Yayındaki raporlar</button><button class="btn outline" data-admin-mode="rejected">Reddedilenler</button></div><div id="adminInfo" class="muted"></div><div id="adminSearchRow">'+input("adminSearch","Üye ara (yüklenen kayıtlar)","","search",'placeholder="Görünen ad veya e-posta"')+'</div><p id="adminStatus" role="status" aria-live="polite"></p></section><section class="card" id="adminContent"></section><div class="actions"><button id="adminMore" class="btn outline" hidden>Daha fazla yükle</button></div><section class="card"><h2>Hesap yönetimi ve gizlilik</h2><p class="muted">Bu dizin, V5.7 ile giriş yapan doğrulanmış üyeleri gösterir. Eski üyeler yeniden giriş yaptığında eklenir. Tüm Firebase hesapları (doğrulanmamış olanlar dahil), hesabı devre dışı bırakma ve yetkili hesap işlemleri için Firebase konsolunu kullanın.</p><p>'+link("https://console.firebase.google.com/project/sahil-deniz/authentication/users","Firebase Authentication · tüm hesaplar")+'</p><p class="muted">Şifreler, özel av günlükleri, koordinatlar, favoriler ve malzemeler yönetim panelinde gösterilmez. Av raporları yalnız toplulukta paylaşılmak üzere gönderilen kayıtlardır.</p></section></div>';
+ $("page").innerHTML='<div class="admin-shell"><section class="card admin-hero"><div><h2>Yönetim işlemleri</h2></div><div class="actions">'+btn("↻ Yenile","adminRefresh","outline")+'</div></section><section class="card admin-visit-card"><div><small>Misafir ziyaretleri · V5.9’dan itibaren</small><strong id="adminGuestCount" aria-live="polite">—</strong></div><div><strong id="adminGuestSeen" class="muted">Yükleniyor…</strong><p>Yaklaşık ziyaret adedi; aynı sekmedeki yenilemeler tekrar sayılmaz. Hızlı eşzamanlı girişler ve çevrimdışı ziyaretler eksik sayılabilir.</p></div></section><section class="card admin-toolbar"><div class="admin-tabs" role="group" aria-label="Yönetim bölümleri"><button class="btn primary" data-admin-mode="members">Üyeler</button><button class="btn outline" data-admin-mode="pending">Onay bekleyen</button><button class="btn outline" data-admin-mode="approved">Yayındaki raporlar</button><button class="btn outline" data-admin-mode="rejected">Reddedilenler</button></div><div id="adminInfo" class="muted"></div><div id="adminSearchRow">'+input("adminSearch","Üye ara (yüklenen kayıtlar)","","search",'placeholder="Görünen ad veya e-posta"')+'</div><p id="adminStatus" role="status" aria-live="polite"></p></section><section class="card" id="adminContent"></section><div class="actions"><button id="adminMore" class="btn outline" hidden>Daha fazla yükle</button></div><section class="card"><h2>Hesap yönetimi ve gizlilik</h2><p class="muted">Bu dizin, V5.7 ile giriş yapan doğrulanmış üyeleri gösterir. Eski üyeler yeniden giriş yaptığında eklenir. Tüm Firebase hesapları (doğrulanmamış olanlar dahil), hesabı devre dışı bırakma ve yetkili hesap işlemleri için Firebase konsolunu kullanın.</p><p>'+link("https://console.firebase.google.com/project/sahil-deniz/authentication/users","Firebase Authentication · tüm hesaplar")+'</p><p class="muted">Şifreler, özel av günlükleri, koordinatlar, favoriler ve malzemeler yönetim panelinde gösterilmez. Av raporları yalnız toplulukta paylaşılmak üzere gönderilen kayıtlardır.</p></section></div>';
  const root=$("adminContent"),uid=A.user().uid,live=()=>tab==="admin"&&A.isAdmin()&&A.user()?.uid===uid&&$("adminContent")===root;
  let mode="members",rows=[],cursor=null,more=false,busy=false,request=0;
  const modeNames={members:"Üye dizini",pending:"Onay bekleyen raporlar",approved:"Yayındaki raporlar",rejected:"Reddedilen raporlar"};
@@ -693,6 +693,7 @@ function adminPage(){
  const status=s=>{if(live())$("adminStatus").textContent=s};
  function refreshButtons(){if(!live())return;$("adminMore").hidden=!more;$("adminMore").disabled=busy;$("adminRefresh").disabled=busy;for(const b of document.querySelectorAll("[data-admin-mode]")){b.className="btn "+(b.dataset.adminMode===mode?"primary":"outline");b.setAttribute("aria-pressed",String(b.dataset.adminMode===mode));b.disabled=busy} $("adminSearchRow").hidden=mode!=="members"}
  const time=v=>{try{return v.toDate().toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}catch{return "—"}};
+ async function refreshGuestStats(){try{const s=await ADM.guestStats();if(!live())return;$("adminGuestCount").textContent=Number(s.count??0).toLocaleString("tr-TR");$("adminGuestSeen").textContent=s.updatedAt?"Son kaydedilen ziyaret: "+time(s.updatedAt):"Henüz kayıtlı misafir ziyareti yok."}catch(e){if(live()){$("adminGuestCount").textContent="—";$("adminGuestSeen").textContent="Sayaç alınamadı. V5.9 Firebase kurallarını kontrol edin."}}}
  function draw(){
   if(!live())return;refreshButtons();
   const shown=mode==="members"?rows.filter(r=>ADM.matchesMember(r,$("adminSearch").value)):rows;
@@ -713,7 +714,7 @@ function adminPage(){
   finally{if(n===request){busy=false;draw()}}
  }
  for(const b of document.querySelectorAll("[data-admin-mode]"))b.onclick=()=>{if(busy)return;mode=b.dataset.adminMode;$("adminSearch").value="";load()};
- $("adminSearch").oninput=draw;$("adminRefresh").onclick=()=>load();$("adminMore").onclick=()=>load(true);
+ $("adminSearch").oninput=draw; $("adminRefresh").onclick=()=>{load();refreshGuestStats()};$("adminMore").onclick=()=>load(true);
  root.onclick=async e=>{
   const b=e.target.closest("button[data-admin-action]");if(!b||busy||!live())return;
   const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;const approve=b.dataset.adminAction==="approve";let note="";
@@ -724,7 +725,7 @@ function adminPage(){
   catch(ex){status(CC.error(ex))}
   finally{busy=false;if(live()){if(success){await load()}else draw()}}
  };
- draw();load();
+ draw();load();refreshGuestStats();
 }
 
  // V5.1 account/guest access. No password is written to browser storage by application code.
@@ -749,13 +750,14 @@ function accountChange(s){
  const old=accountStatus.state;accountStatus=s;
  if(s.state==="member"){check=new Set(A.read("checklist").filter(x=>Number.isInteger(x)&&x>=0&&x<D.checklist.length));accessMode="member";const wanted=accountReturn;tab=allowed(wanted)&&wanted!=="account"?wanted:"weather";location.hash=tab;render();return}
  if(old==="member"){resetPrivate();accessMode="choose"}
+ if(s.state==="expired"){accessMode="choose";accountForm="login";accountNotice="Üç saatlik oturum süreniz doldu. Güvenliğiniz için yeniden giriş yapın.";tab="account";location.hash="account";render();return}
  if(s.state==="signed-out"||s.state==="unconfigured"){if(accessMode!=="guest"){tab="account";location.hash="account"}}
  else if(s.state==="loading"||s.state==="verify"||s.state==="error"){tab="account";location.hash="account"}
  render()
 }
 function accountPage(){
  const state=accountStatus.state,u=A.user(),isMember=A.member(),isVerify=state==="verify",unconfigured=state==="unconfigured",starting=state==="starting"||state==="loading";
- const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.8</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
+ const hero='<div class="account-hero"><img src="assets/merapusula.svg" alt=""><div><small>MERAPUSULA · V5.9</small><h2>'+(isMember?'Hoş geldiniz, '+E(u.name):"Akıllı Balık Avlama Rehberi")+'</h2><p>'+(isMember?"Kişisel av arşiviniz hesabınıza bağlı. Oturumunuz girişten itibaren 3 saat açık kalır.":"Doğru mera. Doğru zaman. Bilinçli av. Üye olarak veya misafir modunda devam edin.")+'</p></div></div>';
  const benefits='<section class="card account-benefits"><h2>Üyelik avantajları</h2><div class="account-benefit"><span>♡</span><div><strong>Favori meralar ve özel koordinatlar</strong><small>Adlandırın, listeleyin ve yeniden açın.</small></div></div><div class="account-benefit"><span>▣</span><div><strong>Av malzemelerim</strong><small>Kamış, makine, jig ve takım envanteri.</small></div></div><div class="account-benefit"><span>▤</span><div><strong>Av günlüğü ve saha notları</strong><small>Kayıtlarınız yalnız hesabınızda görünür.</small></div></div><div class="account-benefit"><span>⚓</span><div><strong>Akıllı analizler ve diğer modüller</strong><small>Üyelere özel kişiselleştirilmiş planlama.</small></div></div><p class="muted">Misafirler kayıt yapmadan hava, deniz, yasak bölge bilgilerini ve Av TV’yi görebilir.</p><p class="muted">Üyelik yönetimi için doğrulanmış ad ve e-posta yalnız yetkili yöneticilere gösterilir. Özel av günlükleri, favoriler ve koordinatlar hesabınızda kalır.</p></section>';
  const googleButton='<button type="button" id="accountGoogle" class="account-google" '+(unconfigured?"disabled":"")+'><span class="account-google-letter" aria-hidden="true">G</span><span>Google ile devam et</span></button>';
  let inner="";
