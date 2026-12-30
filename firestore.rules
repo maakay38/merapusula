@@ -81,6 +81,22 @@ service cloud.firestore {
         && request.resource.data.lastSeen == request.time;
       allow delete: if owns(uid);
     }
+    // Anonymous aggregate only. Rate guard protects the free plan; no public reads.
+    match /analytics/guestVisits {
+      function visitShape() {
+        return request.resource.data.keys().hasAll(['count','updatedAt'])
+          && request.resource.data.keys().hasOnly(['count','updatedAt'])
+          && request.resource.data.count is int
+          && request.resource.data.count >= 1 && request.resource.data.count <= 1000000000
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get: if communityAdmin();
+      allow list, delete: if false;
+      allow create: if request.auth == null && visitShape() && request.resource.data.count == 1;
+      allow update: if request.auth == null && visitShape()
+        && request.resource.data.count == resource.data.count + 1
+        && resource.data.updatedAt + duration.value(10, 's') <= request.time;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
