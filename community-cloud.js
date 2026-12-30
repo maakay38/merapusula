@@ -1,5 +1,5 @@
 import * as A from "./accounts.js?v=5-9";
-import * as Q from "./community.js?v=5-5-1-report";
+import * as Q from "./community.js?v=5-10";
 export const MAX_PHOTO=120000;
 export function validPhoto(p){return typeof p==="string"&&p.length<=MAX_PHOTO&&(p===""||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p))}
 export function prepare(report,author,photo=""){
@@ -27,12 +27,24 @@ export async function compressPhoto(file){
 }
 function session(){return A.communitySession()}
 function reportRef(s,id){return s.S.doc(s.db,"communityReports",id)}
-export async function load(){
- const s=session(),{S,db,uid}=s, col=S.collection(db,"communityReports");
- const query=async(field,value)=>(await S.getDocsFromServer(S.query(col,S.where(field,"==",value),S.limit(100)))).docs.map(doc=>({...doc.data(),id:doc.id})).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt?.seconds??0)-(a.updatedAt?.seconds??0));
- const role=await S.getDocFromServer(S.doc(db,"communityAdmins",uid)),admin=role.exists()&&role.data().enabled===true;
- const [feed,mine,pending]=await Promise.all([query("status","approved"),query("ownerUid",uid),admin?query("status","pending"):[]]);
- return {feed,mine,pending,admin};
+// Sort by actual catch date on the server; a snapshot cursor avoids missing ties.
+export async function moderator(){
+ const {db,S,uid}=session();const role=await S.getDocFromServer(S.doc(db,"communityAdmins",uid));return role.exists()&&role.data().enabled===true;
+}
+export async function reportPage(mode,{days=0,sort="desc",cursor=null,pageSize=Q.REPORT_PAGE_SIZE}={}){
+ const {S,db,uid}=session(),col=S.collection(db,"communityReports");
+ if(!["feed","mine","pending","approved","rejected"].includes(mode))throw Error("Geçersiz rapor görünümü.");
+ const field=mode==="mine"?"ownerUid":"status",value=mode==="mine"?uid:mode==="feed"?"approved":mode;
+ const direction=sort==="asc"?"asc":"desc",limit=Math.min(100,Math.max(1,pageSize)),base=S.where(field,"==",value),cutoff=mode==="feed"?Q.cutoffDate(days):"";
+ const parts=[base];if(cutoff)parts.push(S.where("date",">=",cutoff));parts.push(S.orderBy("date",direction));if(cursor)parts.push(S.startAfter(cursor));parts.push(S.limit(limit));
+ const unpack=snap=>snap.docs.map(doc=>({...doc.data(),id:doc.id}));
+ try{const snap=await S.getDocsFromServer(S.query(col,...parts));return {rows:unpack(snap),cursor:snap.docs.at(-1)||null,more:snap.size===limit,fallback:false}}
+ catch(e){
+  if(e?.code!=="failed-precondition"||cursor)throw e;
+  // While date indexes are building, keep the existing small dataset visible.
+  const snap=await S.getDocsFromServer(S.query(col,base,S.limit(100))),rows=Q.filterReports(unpack(snap),{days:mode==="feed"?days:0,sort:direction});
+  return {rows,cursor:null,more:false,fallback:true};
+ }
 }
 export async function save(report,author,photo,id=null){
  const s=session(),{S,db,uid}=s,payload=prepare(report,author,photo);
