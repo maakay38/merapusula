@@ -1,4 +1,4 @@
-import * as A from "./accounts.js?v=5-7";
+import * as A from "./accounts.js?v=5-9";
 export const PAGE_SIZE=40;
 export const modes=["members","pending","approved","rejected"];
 export async function adminPageData(mode,cursor=null){
@@ -17,3 +17,5 @@ export function matchesMember(row,query){
  const q=String(query||"").trim().toLocaleLowerCase("tr");
  return !q||[row.displayName,row.email].some(v=>String(v||"").toLocaleLowerCase("tr").includes(q));
 }
+
+export async function guestStats(){if(!A.isAdmin())throw Error("Yönetici yetkisi gerekli.");const {db,S}=A.communitySession();const snap=await S.getDocFromServer(S.doc(db,"analytics","guestVisits"));return snap.exists()?snap.data():{count:0,updatedAt:null}}
